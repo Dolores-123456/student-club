@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.studentclub.infrastructure.persistence.mapper.ActivityParticipantMapper">
+    <resultMap id="ActivityParticipantResultMap" type="com.studentclub.domain.activity.ActivityParticipant">
+        <id property="id" column="id"/>
+        <result property="activityId" column="activity_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="signupTime" column="signup_time"/>
+        <result property="checkinTime" column="checkin_time"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO activity_participants (activity_id, user_id, signup_time, checkin_time)
+        VALUES (#{activityId}, #{userId}, #{signupTime}, #{checkinTime})
+    </insert>
+
+    <update id="update">
+        UPDATE activity_participants 
+        SET checkin_time = #{checkinTime}
+        WHERE id = #{id}
+    </update>
+
+    <select id="findByActivityId" resultMap="ActivityParticipantResultMap">
+        SELECT * FROM activity_participants WHERE activity_id = #{activityId}
+    </select>
+
+    <select id="findByActivityIdAndUserId" resultMap="ActivityParticipantResultMap">
+        SELECT * FROM activity_participants WHERE activity_id = #{activityId} AND user_id = #{userId}
+    </select>
+
+    <select id="existsByActivityIdAndUserId" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM activity_participants 
+        WHERE activity_id = #{activityId} AND user_id = #{userId}
+    </select>
+
+    <select id="countSignups" resultType="int">
+        SELECT COUNT(*) FROM activity_participants WHERE activity_id = #{activityId}
+    </select>
+
+    <select id="countCheckins" resultType="int">
+        SELECT COUNT(*) FROM activity_participants 
+        WHERE activity_id = #{activityId} AND checkin_time IS NOT NULL
+    </select>
+</mapper>

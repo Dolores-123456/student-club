@@ -1,0 +1,105 @@
+
+.container.data-v-6ad3ed8e {
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+.search-bar.data-v-6ad3ed8e {
+  padding: 20rpx;
+  background: #fff;
+}
+.club-list.data-v-6ad3ed8e {
+  padding: 20rpx;
+}
+.club-item.data-v-6ad3ed8e {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+}
+.club-info.data-v-6ad3ed8e {
+  flex: 1;
+}
+.club-name.data-v-6ad3ed8e {
+  display: block;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 10rpx;
+}
+.club-desc.data-v-6ad3ed8e {
+  display: block;
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 15rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.club-meta.data-v-6ad3ed8e {
+  display: flex;
+  gap: 20rpx;
+}
+.status-tag.data-v-6ad3ed8e {
+  padding: 4rpx 16rpx;
+  border-radius: 12rpx;
+  font-size: 22rpx;
+}
+.status-tag.active.data-v-6ad3ed8e {
+  background: #f6ffed;
+  color: #52c41a;
+}
+.status-tag.disbanded.data-v-6ad3ed8e {
+  background: #fff1f0;
+  color: #ff4d4f;
+}
+.status-tag.inactive.data-v-6ad3ed8e {
+  background: #f5f5f5;
+  color: #999;
+}
+.meta-item.data-v-6ad3ed8e {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: 24rpx;
+  color: #999;
+}
+.club-arrow.data-v-6ad3ed8e {
+  font-size: 48rpx;
+  color: #999;
+  margin-left: 20rpx;
+}
+.empty.data-v-6ad3ed8e, .loading.data-v-6ad3ed8e {
+  text-align: center;
+  padding: 60rpx;
+  color: #999;
+  font-size: 28rpx;
+}
+.fab.data-v-6ad3ed8e {
+  position: fixed;
+  right: 40rpx;
+  bottom: 120rpx;
+  width: 120rpx;
+  height: 120rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 20rpx rgba(102, 126, 234, 0.4);
+}
+.back-to-top.data-v-6ad3ed8e {
+  position: fixed;
+  right: 40rpx;
+  bottom: 260rpx;
+  width: 120rpx;
+  height: 120rpx;
+  background: #fff;
+  border-radius: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.1);
+}

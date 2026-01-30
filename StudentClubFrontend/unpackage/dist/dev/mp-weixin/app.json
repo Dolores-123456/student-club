@@ -1,0 +1,54 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/clubs/clubs",
+    "pages/activities/activities",
+    "pages/profile/profile",
+    "pages/index/index",
+    "pages/register/register",
+    "pages/club-detail/club-detail",
+    "pages/club-create/club-create",
+    "pages/club-edit/club-edit",
+    "pages/activity-detail/activity-detail",
+    "pages/activity-create/activity-create",
+    "pages/activity-edit/activity-edit"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "学生社团管理",
+    "navigationBarBackgroundColor": "#F8F8F8",
+    "backgroundColor": "#F8F8F8"
+  },
+  "tabBar": {
+    "color": "#7A7E83",
+    "selectedColor": "#667eea",
+    "borderStyle": "black",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/clubs/clubs",
+        "iconPath": "static/tabbar/clubs.png",
+        "selectedIconPath": "static/tabbar/clubs-active.png",
+        "text": "社团"
+      },
+      {
+        "pagePath": "pages/activities/activities",
+        "iconPath": "static/tabbar/activities.png",
+        "selectedIconPath": "static/tabbar/activities-active.png",
+        "text": "活动"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "iconPath": "static/tabbar/profile.png",
+        "selectedIconPath": "static/tabbar/profile-active.png",
+        "text": "我的"
+      }
+    ]
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "演示定位能力"
+    }
+  },
+  "usingComponents": {}
+}

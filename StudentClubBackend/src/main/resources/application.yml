@@ -1,0 +1,36 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/student_club?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: root
+    password: 
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.studentclub.domain
+  configuration:
+    map-underscore-to-camel-case: true
+
+pagehelper:
+  helper-dialect: mysql
+  reasonable: true
+  support-methods-arguments: true
+  params: count=countSql
+
+infrastructure:
+  database:
+    name: student_club
+    pool:
+      max-size: 10
+  security:
+    jwt:
+      secret: "v-p-n-j-s-z-b-f-k-w-q-r-u-x-m-y-t-v-j-s-z-b-f-k-w-q-r-u-x-m-y"

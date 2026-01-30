@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.studentclub.infrastructure.persistence.mapper.ClubMemberMapper">
+    <resultMap id="ClubMemberResultMap" type="com.studentclub.domain.club.ClubMember">
+        <id property="id" column="id"/>
+        <result property="clubId" column="club_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="joinTime" column="join_time"/>
+        <result property="username" column="username"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO club_members (club_id, user_id, join_time)
+        VALUES (#{clubId}, #{userId}, #{joinTime})
+    </insert>
+
+    <select id="findByClubId" resultMap="ClubMemberResultMap">
+        SELECT cm.*, u.username 
+        FROM club_members cm
+        LEFT JOIN users u ON cm.user_id = u.id
+        WHERE cm.club_id = #{clubId}
+    </select>
+
+    <select id="existsByClubIdAndUserId" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM club_members 
+        WHERE club_id = #{clubId} AND user_id = #{userId}
+    </select>
+
+    <delete id="deleteByClubIdAndUserId">
+        DELETE FROM club_members 
+        WHERE club_id = #{clubId} AND user_id = #{userId}
+    </delete>
+</mapper>

@@ -1,0 +1,209 @@
+
+.container.data-v-f886daa9 {
+  min-height: 100vh;
+  background: #f5f5f5;
+  padding-bottom: 120rpx;
+}
+.activity-header.data-v-f886daa9 {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 60rpx 40rpx;
+  color: #fff;
+}
+.activity-title.data-v-f886daa9 {
+  display: block;
+  font-size: 40rpx;
+  font-weight: bold;
+  margin-bottom: 20rpx;
+}
+.activity-desc.data-v-f886daa9 {
+  display: block;
+  font-size: 28rpx;
+  opacity: 0.9;
+  margin-bottom: 30rpx;
+}
+.activity-meta.data-v-f886daa9 {
+  margin-bottom: 30rpx;
+}
+.meta-row.data-v-f886daa9 {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-bottom: 15rpx;
+}
+.meta-label.data-v-f886daa9 {
+  font-size: 24rpx;
+  opacity: 0.8;
+  min-width: 120rpx;
+}
+.meta-value.data-v-f886daa9 {
+  font-size: 24rpx;
+  opacity: 0.9;
+}
+.activity-status.data-v-f886daa9 {
+  margin-top: 20rpx;
+  display: flex;
+  gap: 10rpx;
+}
+.status-tag.data-v-f886daa9 {
+  display: inline-block;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+}
+.audit-tag.data-v-f886daa9 {
+  display: inline-block;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+}
+.audit-tag.not-required.data-v-f886daa9 {
+  background: rgba(82, 196, 26, 0.3);
+  color: #fff;
+}
+.audit-tag.required.data-v-f886daa9 {
+  background: rgba(250, 140, 22, 0.3);
+  color: #fff;
+}
+.audit-tag.passed.data-v-f886daa9 {
+  background: rgba(82, 196, 26, 0.3);
+  color: #fff;
+}
+.audit-tag.rejected.data-v-f886daa9 {
+  background: rgba(255, 77, 79, 0.3);
+  color: #fff;
+}
+.status-tag.draft.data-v-f886daa9 {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.status-tag.active.data-v-f886daa9 {
+  background: rgba(82, 196, 26, 0.3);
+  color: #fff;
+}
+.status-tag.published.data-v-f886daa9 {
+  background: rgba(24, 144, 255, 0.3);
+  color: #fff;
+}
+.status-tag.ongoing.data-v-f886daa9 {
+  background: rgba(82, 196, 26, 0.3);
+  color: #fff;
+}
+.status-tag.ended.data-v-f886daa9 {
+  background: rgba(250, 140, 22, 0.3);
+  color: #fff;
+}
+.status-tag.completed.data-v-f886daa9 {
+  background: rgba(250, 140, 22, 0.3);
+  color: #fff;
+}
+.status-tag.archived.data-v-f886daa9 {
+  background: rgba(255, 77, 79, 0.3);
+  color: #fff;
+}
+.status-tag.checked.data-v-f886daa9 {
+  background: #f6ffed;
+  color: #52c41a;
+}
+.status-tag.unchecked.data-v-f886daa9 {
+  background: #fff7e6;
+  color: #fa8c16;
+}
+.tabs.data-v-f886daa9 {
+  display: flex;
+  background: #fff;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+.tab-item.data-v-f886daa9 {
+  flex: 1;
+  text-align: center;
+  padding: 30rpx 0;
+  font-size: 28rpx;
+  color: #666;
+  position: relative;
+}
+.tab-item.active.data-v-f886daa9 {
+  color: #667eea;
+  font-weight: bold;
+}
+.tab-item.active.data-v-f886daa9::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60rpx;
+  height: 4rpx;
+  background: #667eea;
+  border-radius: 2rpx;
+}
+.tab-content.data-v-f886daa9 {
+  padding: 20rpx;
+}
+.participant-item.data-v-f886daa9 {
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.participant-info.data-v-f886daa9 {
+  flex: 1;
+}
+.participant-name.data-v-f886daa9 {
+  display: block;
+  font-size: 30rpx;
+  color: #333;
+  margin-bottom: 10rpx;
+}
+.join-time.data-v-f886daa9 {
+  display: block;
+  font-size: 24rpx;
+  color: #999;
+}
+.empty.data-v-f886daa9 {
+  text-align: center;
+  padding: 60rpx;
+  color: #999;
+  font-size: 28rpx;
+}
+.bottom-actions.data-v-f886daa9 {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  padding: 20rpx 40rpx;
+  display: flex;
+  gap: 20rpx;
+  box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.05);
+}
+.bottom-actions .action-btn.data-v-f886daa9 {
+  flex: 1;
+  height: 80rpx;
+  line-height: 80rpx;
+  font-size: 28rpx;
+  border-radius: 40rpx;
+  border: none;
+}
+.action-btn.join.data-v-f886daa9 {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+}
+.action-btn.checkin.data-v-f886daa9 {
+  background: #52c41a;
+  color: #fff;
+}
+.action-btn.edit.data-v-f886daa9 {
+  background: #1890ff;
+  color: #fff;
+}
+.action-btn.archive.data-v-f886daa9 {
+  background: #ff4d4f;
+  color: #fff;
+}
+.action-btn.join-club.data-v-f886daa9 {
+  background: #fa8c16;
+  color: #fff;
+}

@@ -1,0 +1,125 @@
+package com.studentclub.interfaces.activity;
+
+import com.studentclub.application.ActivityService;
+import com.studentclub.domain.activity.Activity;
+import com.studentclub.domain.activity.ActivityStatus;
+import com.studentclub.domain.activity.ActivityAuditStatus;
+import com.studentclub.interfaces.activity.dto.ActivityParticipantResponse;
+import com.studentclub.interfaces.activity.dto.ActivityRequest;
+import com.studentclub.interfaces.activity.dto.ActivityResponse;
+import com.studentclub.interfaces.activity.dto.ActivityStatisticsResponse;
+import com.studentclub.interfaces.common.ApiResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.lang.NonNull;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/activities")
+@RequiredArgsConstructor
+public class ActivityController {
+
+    private final ActivityService activityService;
+
+    private String getCurrentUsername() {
+        return SecurityContextHolder.getContext().getAuthentication().getName();
+    }
+
+    @PostMapping
+    public ResponseEntity<ApiResponse<Activity>> publishActivity(@RequestBody ActivityRequest request) {
+        Activity activity = activityService.publishActivity(
+                request.getClubId(),
+                request.getTitle(),
+                request.getContent(),
+                request.getStartTime(),
+                request.getLocation(),
+                request.getAuditStatus());
+        return ResponseEntity.ok(ApiResponse.success("Activity published successfully", activity));
+    }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<Page<ActivityResponse>>> getActivities(
+            @RequestParam(required = false) Long clubId,
+            @RequestParam(name = "club_id", required = false) Long clubIdSnakeCase,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) ActivityStatus status,
+            @RequestParam(required = false) java.util.List<ActivityAuditStatus> auditStatus,
+            @RequestParam(name = "audit_status", required = false) java.util.List<ActivityAuditStatus> auditStatusSnakeCase,
+            @NonNull Pageable pageable) {
+        Long actualClubId = clubId != null ? clubId : clubIdSnakeCase;
+        java.util.List<ActivityAuditStatus> actualAuditStatuses = new java.util.ArrayList<>();
+        if (auditStatus != null) {
+            actualAuditStatuses.addAll(auditStatus);
+        }
+        if (auditStatusSnakeCase != null) {
+            actualAuditStatuses.addAll(auditStatusSnakeCase);
+        }
+        return ResponseEntity.ok(ApiResponse.success("Activities retrieved successfully",
+                activityService.getClubActivities(actualClubId, keyword, status,
+                        actualAuditStatuses.isEmpty() ? null : actualAuditStatuses, pageable)));
+    }
+
+    @PostMapping("/{id:[0-9]+}/archive")
+    public ResponseEntity<ApiResponse<Void>> archiveActivity(@PathVariable Long id) {
+        activityService.archiveActivity(id);
+        return ResponseEntity.ok(ApiResponse.success("Activity archived successfully"));
+    }
+
+    @GetMapping("/{id:[0-9]+}")
+    public ResponseEntity<ApiResponse<ActivityResponse>> getActivity(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success("Activity retrieved successfully",
+                activityService.getActivityById(id)));
+    }
+
+    @PostMapping("/{id:[0-9]+}/signup")
+    public ResponseEntity<ApiResponse<Void>> signUp(@PathVariable Long id) {
+        activityService.signUp(id, getCurrentUsername());
+        return ResponseEntity.ok(ApiResponse.success("Successfully signed up for the activity"));
+    }
+
+    @PostMapping("/{id:[0-9]+}/checkin")
+    public ResponseEntity<ApiResponse<Void>> checkIn(@PathVariable Long id) {
+        activityService.checkIn(id, getCurrentUsername());
+        return ResponseEntity.ok(ApiResponse.success("Successfully checked in to the activity"));
+    }
+
+    @GetMapping("/{id:[0-9]+}/registrations")
+    public ResponseEntity<ApiResponse<Page<ActivityParticipantResponse>>> getRegistrations(@PathVariable Long id,
+            @NonNull Pageable pageable) {
+        return ResponseEntity.ok(ApiResponse.success("Activity registrations retrieved successfully",
+                activityService.getParticipants(id, pageable)));
+    }
+
+    @PutMapping("/{id:[0-9]+}")
+    public ResponseEntity<ApiResponse<ActivityResponse>> updateActivity(
+            @PathVariable Long id,
+            @RequestBody ActivityRequest request) {
+        return ResponseEntity.ok(ApiResponse.success("Activity updated successfully",
+                activityService.updateActivity(id, request.getTitle(), request.getContent(), request.getStartTime(),
+                        request.getLocation(), request.getAuditStatus(), getCurrentUsername())));
+    }
+
+    @PostMapping("/{id:[0-9]+}/approve")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<Void>> approveActivity(@PathVariable Long id) {
+        activityService.approveActivity(id, getCurrentUsername());
+        return ResponseEntity.ok(ApiResponse.success("Activity approved successfully"));
+    }
+
+    @PostMapping("/{id:[0-9]+}/reject")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<Void>> rejectActivity(@PathVariable Long id) {
+        activityService.rejectActivity(id, getCurrentUsername());
+        return ResponseEntity.ok(ApiResponse.success("Activity rejected successfully"));
+    }
+
+    @GetMapping("/{id:[0-9]+}/statistics")
+    public ResponseEntity<ApiResponse<ActivityStatisticsResponse>> getActivityStatistics(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success("Activity statistics retrieved successfully",
+                activityService.getActivityStatistics(id)));
+    }
+
+}

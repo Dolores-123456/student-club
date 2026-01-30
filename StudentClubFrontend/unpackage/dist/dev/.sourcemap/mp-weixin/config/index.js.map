@@ -1,0 +1,1 @@
+{"version":3,"file":"index.js","sources":["config/index.js"],"sourcesContent":["const isDev = process.env.NODE_ENV === 'development'\n\nexport default {\n  BASE_URL: isDev ? 'http://localhost:8080' : '',\n  API_PREFIX: '/api',\n  TIMEOUT: 30000\n}"],"names":[],"mappings":";AAEA,MAAe,SAAA;AAAA,EACb,UAAkB;AAAA,EAClB,YAAY;AAAA,EACZ,SAAS;AACX;;"}

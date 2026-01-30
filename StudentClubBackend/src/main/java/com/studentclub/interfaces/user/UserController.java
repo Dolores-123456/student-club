@@ -1,0 +1,51 @@
+package com.studentclub.interfaces.user;
+
+import com.studentclub.application.UserService;
+import com.studentclub.domain.user.User;
+import com.studentclub.interfaces.common.ApiResponse;
+import com.studentclub.interfaces.user.dto.LoginResponse;
+import com.studentclub.interfaces.user.dto.UserInfoResponse;
+import com.studentclub.interfaces.user.dto.UserLoginRequest;
+import com.studentclub.interfaces.user.dto.UserRegisterRequest;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/users")
+@RequiredArgsConstructor
+public class UserController {
+
+    private final UserService userService;
+
+    @PostMapping("/register")
+    public ResponseEntity<ApiResponse<User>> register(@RequestBody UserRegisterRequest request) {
+        User user = userService.register(request.getUsername(), request.getPassword(), request.getRole());
+        return ResponseEntity.ok(ApiResponse.success("User registered successfully", user));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<ApiResponse<LoginResponse>> login(@RequestBody UserLoginRequest request) {
+        String token = userService.login(request.getUsername(), request.getPassword());
+        User user = userService.getUserByUsername(request.getUsername());
+        return ResponseEntity.ok(ApiResponse.success("Login successful",
+                new LoginResponse(token, user.getUsername(), user.getId())));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<UserInfoResponse>> getUserInfo(@PathVariable Long id) {
+        User user = userService.getUserById(id);
+        return ResponseEntity.ok(ApiResponse.success("User info retrieved successfully",
+                new UserInfoResponse(user.getId(), user.getUsername(), user.getRole().name())));
+    }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<java.util.List<UserInfoResponse>>> listUsers(
+            @RequestParam(required = false) String keyword) {
+        java.util.List<User> users = userService.getAllUsers(keyword);
+        java.util.List<UserInfoResponse> response = users.stream()
+                .map(user -> new UserInfoResponse(user.getId(), user.getUsername(), user.getRole().name()))
+                .collect(java.util.stream.Collectors.toList());
+        return ResponseEntity.ok(ApiResponse.success("Users retrieved successfully", response));
+    }
+}
