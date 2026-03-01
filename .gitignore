@@ -1,0 +1,4 @@
+# 在 .gitignore 中添加
+*.msi
+*.zip
+openjdk-*
