@@ -14,4 +14,10 @@ public interface ActivityRepository {
             Pageable pageable);
 
     boolean existsById(Long id);
+
+    long countAll();
+
+    long countByStatusActive();
+
+    long countByStatusEnded();
 }

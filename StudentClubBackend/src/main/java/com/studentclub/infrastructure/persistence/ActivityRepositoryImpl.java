@@ -49,4 +49,19 @@ public class ActivityRepositoryImpl implements ActivityRepository {
     public boolean existsById(Long id) {
         return activityMapper.existsById(id);
     }
+
+    @Override
+    public long countAll() {
+        return activityMapper.countAll();
+    }
+
+    @Override
+    public long countByStatusActive() {
+        return activityMapper.countByStatusActive();
+    }
+
+    @Override
+    public long countByStatusEnded() {
+        return activityMapper.countByStatusEnded();
+    }
 }

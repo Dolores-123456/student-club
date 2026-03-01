@@ -204,3 +204,17 @@ export const getActivityStatistics = (activityId) => {
     method: 'GET'
   })
 }
+
+export const getClubStatistics = () => {
+  return request({
+    url: '/clubs/statistics',
+    method: 'GET'
+  })
+}
+
+export const getActivityGlobalStatistics = () => {
+  return request({
+    url: '/activities/statistics',
+    method: 'GET'
+  })
+}

@@ -3,6 +3,7 @@ package com.studentclub.infrastructure.persistence.mapper;
 import com.studentclub.domain.club.Club;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
@@ -20,4 +21,13 @@ public interface ClubMapper {
     boolean existsByName(String name);
 
     boolean existsById(Long id);
+
+    @Select("SELECT COUNT(*) FROM clubs")
+    long countAll();
+
+    @Select("SELECT COUNT(*) FROM clubs WHERE status = 'ACTIVE'")
+    long countByStatusActive();
+
+    @Select("SELECT COUNT(*) FROM clubs WHERE status = 'DISBANDED'")
+    long countByStatusDisbanded();
 }

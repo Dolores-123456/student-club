@@ -7,6 +7,7 @@ import com.studentclub.domain.application.ApplicationRecord;
 import com.studentclub.domain.application.ApplicationStatus;
 import com.studentclub.interfaces.club.dto.ApplyRequest;
 import com.studentclub.interfaces.club.dto.ClubRequest;
+import com.studentclub.interfaces.club.dto.ClubStatisticsResponse;
 import com.studentclub.interfaces.common.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -25,6 +26,13 @@ public class ClubController {
     public ResponseEntity<ApiResponse<Club>> createClub(@RequestBody ClubRequest request) {
         Club club = clubService.createClub(request.getName(), request.getDescription(), request.getPresidentId());
         return ResponseEntity.ok(ApiResponse.success("Club created successfully", club));
+    }
+
+    @GetMapping("/statistics")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<ClubStatisticsResponse>> getClubStatistics() {
+        return ResponseEntity.ok(ApiResponse.success("Club statistics retrieved successfully",
+                clubService.getClubStatistics()));
     }
 
     @GetMapping

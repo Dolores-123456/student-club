@@ -9,6 +9,7 @@ import com.studentclub.domain.user.UserRole;
 import com.studentclub.interfaces.activity.dto.ActivityParticipantResponse;
 import com.studentclub.interfaces.activity.dto.ActivityResponse;
 import com.studentclub.interfaces.activity.dto.ActivityStatisticsResponse;
+import com.studentclub.interfaces.activity.dto.ActivityStatisticsGlobalResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -229,5 +230,12 @@ public class ActivityService {
         long signups = participantRepository.countByActivityId(activityId);
         long checkins = participantRepository.countByActivityIdAndCheckinTimeIsNotNull(activityId);
         return new ActivityStatisticsResponse(activityId, signups, checkins);
+    }
+
+    public ActivityStatisticsGlobalResponse getActivityGlobalStatistics() {
+        long total = activityRepository.countAll();
+        long active = activityRepository.countByStatusActive();
+        long ended = activityRepository.countByStatusEnded();
+        return new ActivityStatisticsGlobalResponse(total, active, ended);
     }
 }

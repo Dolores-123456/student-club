@@ -77,6 +77,18 @@
 			"style": {
 				"navigationBarTitleText": "编辑活动"
 			}
+		},
+		{
+			"path": "pages/club-statistics/club-statistics",
+			"style": {
+				"navigationBarTitleText": "社团统计分析"
+			}
+		},
+		{
+			"path": "pages/activity-statistics/activity-statistics",
+			"style": {
+				"navigationBarTitleText": "活动统计分析"
+			}
 		}
 	],
 	"globalStyle": {

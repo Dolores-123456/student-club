@@ -23,7 +23,20 @@
         <text class="menu-arrow">›</text>
       </view>
       
+      <view class="menu-item" @click="goToClubStatistics" v-if="isLogin && isAdmin">
+        <uni-icons type="bars" size="20" color="#666"></uni-icons>
+        <text class="menu-text">社团统计分析</text>
+        <text class="menu-arrow">›</text>
+      </view>
+      
+      <view class="menu-item" @click="goToActivityStatistics" v-if="isLogin && isAdmin">
+        <uni-icons type="flag" size="20" color="#666"></uni-icons>
+        <text class="menu-text">活动统计分析</text>
+        <text class="menu-arrow">›</text>
+      </view>
+      
       <view class="menu-item" @click="refreshUserInfo" v-if="isLogin">
+        <uni-icons type="refresh" size="20" color="#666"></uni-icons>
         <text class="menu-text">刷新个人信息</text>
         <text class="menu-arrow">›</text>
       </view>
@@ -48,6 +61,12 @@ export default {
     return {
       userInfo: {},
       isLogin: false
+    }
+  },
+  
+  computed: {
+    isAdmin() {
+      return this.userInfo && (this.userInfo.role === 'ADMIN' || this.userInfo.role === 'ROLE_ADMIN')
     }
   },
   
@@ -101,6 +120,18 @@ export default {
     goToRegister() {
       uni.navigateTo({
         url: '/pages/register/register'
+      })
+    },
+    
+    goToClubStatistics() {
+      uni.navigateTo({
+        url: '/pages/club-statistics/club-statistics'
+      })
+    },
+    
+    goToActivityStatistics() {
+      uni.navigateTo({
+        url: '/pages/activity-statistics/activity-statistics'
       })
     },
     

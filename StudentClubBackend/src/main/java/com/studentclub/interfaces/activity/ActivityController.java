@@ -8,6 +8,7 @@ import com.studentclub.interfaces.activity.dto.ActivityParticipantResponse;
 import com.studentclub.interfaces.activity.dto.ActivityRequest;
 import com.studentclub.interfaces.activity.dto.ActivityResponse;
 import com.studentclub.interfaces.activity.dto.ActivityStatisticsResponse;
+import com.studentclub.interfaces.activity.dto.ActivityStatisticsGlobalResponse;
 import com.studentclub.interfaces.common.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.lang.NonNull;
@@ -28,6 +29,13 @@ public class ActivityController {
         return SecurityContextHolder.getContext().getAuthentication().getName();
     }
 
+    @GetMapping("/statistics")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<ActivityStatisticsGlobalResponse>> getActivityGlobalStatistics() {
+        return ResponseEntity.ok(ApiResponse.success("Activity statistics retrieved successfully",
+                activityService.getActivityGlobalStatistics()));
+    }
+
     @PostMapping
     public ResponseEntity<ApiResponse<Activity>> publishActivity(@RequestBody ActivityRequest request) {
         Activity activity = activityService.publishActivity(
@@ -46,20 +54,32 @@ public class ActivityController {
             @RequestParam(name = "club_id", required = false) Long clubIdSnakeCase,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) ActivityStatus status,
-            @RequestParam(required = false) java.util.List<ActivityAuditStatus> auditStatus,
-            @RequestParam(name = "audit_status", required = false) java.util.List<ActivityAuditStatus> auditStatusSnakeCase,
+            @RequestParam(required = false) String auditStatus,
+            @RequestParam(name = "audit_status", required = false) String auditStatusSnakeCase,
             @NonNull Pageable pageable) {
         Long actualClubId = clubId != null ? clubId : clubIdSnakeCase;
-        java.util.List<ActivityAuditStatus> actualAuditStatuses = new java.util.ArrayList<>();
-        if (auditStatus != null) {
-            actualAuditStatuses.addAll(auditStatus);
-        }
-        if (auditStatusSnakeCase != null) {
-            actualAuditStatuses.addAll(auditStatusSnakeCase);
-        }
+        java.util.List<ActivityAuditStatus> actualAuditStatuses = parseAuditStatuses(auditStatus, auditStatusSnakeCase);
         return ResponseEntity.ok(ApiResponse.success("Activities retrieved successfully",
                 activityService.getClubActivities(actualClubId, keyword, status,
                         actualAuditStatuses.isEmpty() ? null : actualAuditStatuses, pageable)));
+    }
+    
+    private java.util.List<ActivityAuditStatus> parseAuditStatuses(String... auditStatusParams) {
+        java.util.List<ActivityAuditStatus> result = new java.util.ArrayList<>();
+        for (String param : auditStatusParams) {
+            if (param != null && !param.isEmpty()) {
+                String cleanedParam = param;
+                if (param.startsWith("[")) {
+                    cleanedParam = param.replace("[", "").replace("]", "").replace("\"", "");
+                }
+                for (String value : cleanedParam.split(",")) {
+                    if (!value.trim().isEmpty()) {
+                        result.add(ActivityAuditStatus.valueOf(value.trim()));
+                    }
+                }
+            }
+        }
+        return result;
     }
 
     @PostMapping("/{id:[0-9]+}/archive")

@@ -5,6 +5,7 @@ import com.studentclub.domain.activity.ActivityStatus;
 import com.studentclub.domain.activity.ActivityAuditStatus;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
@@ -21,4 +22,13 @@ public interface ActivityMapper {
             @Param("auditStatuses") List<ActivityAuditStatus> auditStatuses);
 
     boolean existsById(Long id);
+
+    @Select("SELECT COUNT(*) FROM activities")
+    long countAll();
+
+    @Select("SELECT COUNT(*) FROM activities WHERE status = 'ACTIVE'")
+    long countByStatusActive();
+
+    @Select("SELECT COUNT(*) FROM activities WHERE status = 'ENDED'")
+    long countByStatusEnded();
 }

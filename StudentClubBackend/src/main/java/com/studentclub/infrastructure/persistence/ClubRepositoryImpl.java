@@ -48,4 +48,19 @@ public class ClubRepositoryImpl implements ClubRepository {
     public boolean existsById(Long id) {
         return clubMapper.existsById(id);
     }
+
+    @Override
+    public long countAll() {
+        return clubMapper.countAll();
+    }
+
+    @Override
+    public long countByStatusActive() {
+        return clubMapper.countByStatusActive();
+    }
+
+    @Override
+    public long countByStatusDisbanded() {
+        return clubMapper.countByStatusDisbanded();
+    }
 }

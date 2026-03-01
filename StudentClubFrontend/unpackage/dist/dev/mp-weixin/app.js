@@ -14,6 +14,8 @@ if (!Math) {
   "./pages/activity-detail/activity-detail.js";
   "./pages/activity-create/activity-create.js";
   "./pages/activity-edit/activity-edit.js";
+  "./pages/club-statistics/club-statistics.js";
+  "./pages/activity-statistics/activity-statistics.js";
 }
 const _sfc_main = {
   onLaunch: function() {

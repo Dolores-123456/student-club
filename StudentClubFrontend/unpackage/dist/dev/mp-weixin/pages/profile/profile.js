@@ -8,6 +8,11 @@ const _sfc_main = {
       isLogin: false
     };
   },
+  computed: {
+    isAdmin() {
+      return this.userInfo && (this.userInfo.role === "ADMIN" || this.userInfo.role === "ROLE_ADMIN");
+    }
+  },
   onShow() {
     this.checkLoginStatus();
   },
@@ -15,7 +20,7 @@ const _sfc_main = {
     checkLoginStatus() {
       const token = common_vendor.index.getStorageSync("token");
       const userInfo = common_vendor.index.getStorageSync("userInfo");
-      common_vendor.index.__f__("log", "at pages/profile/profile.vue:63", "检查登录状态:", {
+      common_vendor.index.__f__("log", "at pages/profile/profile.vue:82", "检查登录状态:", {
         hasToken: !!token,
         hasUserInfo: !!userInfo,
         userInfo
@@ -41,7 +46,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/profile/profile.vue:91", "获取用户信息失败", error);
+        common_vendor.index.__f__("error", "at pages/profile/profile.vue:110", "获取用户信息失败", error);
       }
     },
     goToLogin() {
@@ -52,6 +57,16 @@ const _sfc_main = {
     goToRegister() {
       common_vendor.index.navigateTo({
         url: "/pages/register/register"
+      });
+    },
+    goToClubStatistics() {
+      common_vendor.index.navigateTo({
+        url: "/pages/club-statistics/club-statistics"
+      });
+    },
+    goToActivityStatistics() {
+      common_vendor.index.navigateTo({
+        url: "/pages/activity-statistics/activity-statistics"
       });
     },
     logout() {
@@ -110,13 +125,36 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     i: common_vendor.o((...args) => $options.goToRegister && $options.goToRegister(...args))
   } : {}, {
-    j: $data.isLogin
-  }, $data.isLogin ? {
-    k: common_vendor.o((...args) => $options.refreshUserInfo && $options.refreshUserInfo(...args))
+    j: $data.isLogin && $options.isAdmin
+  }, $data.isLogin && $options.isAdmin ? {
+    k: common_vendor.p({
+      type: "bars",
+      size: "20",
+      color: "#666"
+    }),
+    l: common_vendor.o((...args) => $options.goToClubStatistics && $options.goToClubStatistics(...args))
   } : {}, {
-    l: $data.isLogin
+    m: $data.isLogin && $options.isAdmin
+  }, $data.isLogin && $options.isAdmin ? {
+    n: common_vendor.p({
+      type: "flag",
+      size: "20",
+      color: "#666"
+    }),
+    o: common_vendor.o((...args) => $options.goToActivityStatistics && $options.goToActivityStatistics(...args))
+  } : {}, {
+    p: $data.isLogin
   }, $data.isLogin ? {
-    m: common_vendor.o((...args) => $options.logout && $options.logout(...args))
+    q: common_vendor.p({
+      type: "refresh",
+      size: "20",
+      color: "#666"
+    }),
+    r: common_vendor.o((...args) => $options.refreshUserInfo && $options.refreshUserInfo(...args))
+  } : {}, {
+    s: $data.isLogin
+  }, $data.isLogin ? {
+    t: common_vendor.o((...args) => $options.logout && $options.logout(...args))
   } : {});
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-dd383ca2"]]);

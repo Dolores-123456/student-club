@@ -7,6 +7,7 @@ import com.studentclub.domain.club.ClubRepository;
 import com.studentclub.domain.application.ApplicationRecord;
 import com.studentclub.domain.application.ApplicationRecordRepository;
 import com.studentclub.domain.application.ApplicationStatus;
+import com.studentclub.interfaces.club.dto.ClubStatisticsResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -172,5 +173,12 @@ public class ClubService {
         }
         record.setStatus(ApplicationStatus.REJECTED);
         applicationRecordRepository.save(record);
+    }
+
+    public ClubStatisticsResponse getClubStatistics() {
+        long total = clubRepository.countAll();
+        long active = clubRepository.countByStatusActive();
+        long disbanded = clubRepository.countByStatusDisbanded();
+        return new ClubStatisticsResponse(total, active, disbanded);
     }
 }

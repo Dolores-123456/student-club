@@ -8,14 +8,14 @@ const _sfc_main = {
         username: "",
         password: "",
         confirmPassword: "",
-        nickname: ""
+        role: "STUDENT"
       },
       loading: false
     };
   },
   methods: {
     async handleRegister() {
-      if (!this.formData.username || !this.formData.password || !this.formData.nickname) {
+      if (!this.formData.username || !this.formData.password || !this.formData.confirmPassword) {
         common_vendor.index.showToast({
           title: "请填写完整信息",
           icon: "none"
@@ -41,11 +41,9 @@ const _sfc_main = {
         const res = await api_index.register({
           username: this.formData.username,
           password: this.formData.password,
-          nickname: this.formData.nickname,
-          role: "STUDENT"
+          role: this.formData.role
         });
-        common_vendor.index.__f__("log", "at pages/register/register.vue:106", "注册响应:", res);
-        if (res.success) {
+        if (res.success === true || res.success === "true") {
           common_vendor.index.showToast({
             title: "注册成功，正在登录...",
             icon: "success"
@@ -55,13 +53,13 @@ const _sfc_main = {
               username: this.formData.username,
               password: this.formData.password
             });
-            common_vendor.index.__f__("log", "at pages/register/register.vue:120", "自动登录响应:", loginRes);
-            if (loginRes.success) {
+            common_vendor.index.__f__("log", "at pages/register/register.vue:121", "自动登录响应:", loginRes);
+            if (loginRes.success === true) {
               common_vendor.index.setStorageSync("token", loginRes.data.token);
               try {
                 const userInfoRes = await api_index.getUserInfo(loginRes.data.user_id);
-                common_vendor.index.__f__("log", "at pages/register/register.vue:127", "获取用户信息响应:", userInfoRes);
-                if (userInfoRes.success) {
+                common_vendor.index.__f__("log", "at pages/register/register.vue:128", "获取用户信息响应:", userInfoRes);
+                if (userInfoRes.success === true) {
                   common_vendor.index.setStorageSync("userInfo", userInfoRes.data);
                   common_vendor.index.showToast({
                     title: "登录成功",
@@ -82,7 +80,7 @@ const _sfc_main = {
                   }, 1500);
                 }
               } catch (error) {
-                common_vendor.index.__f__("error", "at pages/register/register.vue:152", "获取用户信息失败", error);
+                common_vendor.index.__f__("error", "at pages/register/register.vue:153", "获取用户信息失败", error);
                 common_vendor.index.showToast({
                   title: "获取用户信息失败",
                   icon: "none"
@@ -101,7 +99,7 @@ const _sfc_main = {
               }, 1500);
             }
           } catch (error) {
-            common_vendor.index.__f__("error", "at pages/register/register.vue:171", "自动登录失败", error);
+            common_vendor.index.__f__("error", "at pages/register/register.vue:172", "自动登录失败", error);
             common_vendor.index.showToast({
               title: "注册成功，请登录",
               icon: "success"
@@ -113,21 +111,32 @@ const _sfc_main = {
         } else {
           common_vendor.index.showToast({
             title: res.message || "注册失败",
-            icon: "none"
+            icon: "none",
+            duration: 2e3
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/register/register.vue:187", "注册失败", error);
+        let errorMessage = "注册失败，请重试";
+        if (error.data && error.data.message) {
+          errorMessage = error.data.message;
+        } else if (error.statusCode) {
+          errorMessage = `网络请求失败: ${error.statusCode}`;
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
         common_vendor.index.showToast({
-          title: "注册失败，请重试",
-          icon: "none"
+          title: errorMessage,
+          icon: "none",
+          duration: 2e3
         });
       } finally {
         this.loading = false;
       }
     },
     goToLogin() {
-      common_vendor.index.navigateBack();
+      common_vendor.index.navigateTo({
+        url: "/pages/login/login"
+      });
     }
   }
 };
@@ -163,12 +172,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       passwordIcon: true,
       modelValue: $data.formData.confirmPassword
     }),
-    g: common_vendor.o(($event) => $data.formData.nickname = $event),
-    h: common_vendor.p({
-      placeholder: "请输入昵称",
-      clearable: true,
-      modelValue: $data.formData.nickname
-    }),
+    g: $data.formData.role === "STUDENT" ? 1 : "",
+    h: common_vendor.o(($event) => $data.formData.role = "STUDENT"),
     i: common_vendor.o((...args) => $options.handleRegister && $options.handleRegister(...args)),
     j: $data.loading,
     k: common_vendor.o((...args) => $options.goToLogin && $options.goToLogin(...args))

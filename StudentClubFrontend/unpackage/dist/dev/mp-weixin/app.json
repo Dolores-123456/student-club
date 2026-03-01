@@ -11,7 +11,9 @@
     "pages/club-edit/club-edit",
     "pages/activity-detail/activity-detail",
     "pages/activity-create/activity-create",
-    "pages/activity-edit/activity-edit"
+    "pages/activity-edit/activity-edit",
+    "pages/club-statistics/club-statistics",
+    "pages/activity-statistics/activity-statistics"
   ],
   "window": {
     "navigationBarTextStyle": "black",

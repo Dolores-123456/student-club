@@ -14,4 +14,10 @@ public interface ClubRepository {
     boolean existsByName(String name);
 
     boolean existsById(Long id);
+
+    long countAll();
+
+    long countByStatusActive();
+
+    long countByStatusDisbanded();
 }

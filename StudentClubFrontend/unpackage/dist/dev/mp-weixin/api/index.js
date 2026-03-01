@@ -165,6 +165,24 @@ const rejectActivity = (activityId) => {
     method: "POST"
   });
 };
+const getActivityStatistics = (activityId) => {
+  return utils_request.request({
+    url: `/activities/${activityId}/statistics`,
+    method: "GET"
+  });
+};
+const getClubStatistics = () => {
+  return utils_request.request({
+    url: "/clubs/statistics",
+    method: "GET"
+  });
+};
+const getActivityGlobalStatistics = () => {
+  return utils_request.request({
+    url: "/activities/statistics",
+    method: "GET"
+  });
+};
 exports.applyClub = applyClub;
 exports.approveActivity = approveActivity;
 exports.approveClubApplication = approveClubApplication;
@@ -174,12 +192,15 @@ exports.createActivity = createActivity;
 exports.createClub = createClub;
 exports.dissolveClub = dissolveClub;
 exports.getActivityDetail = getActivityDetail;
+exports.getActivityGlobalStatistics = getActivityGlobalStatistics;
 exports.getActivityList = getActivityList;
 exports.getActivityParticipants = getActivityParticipants;
+exports.getActivityStatistics = getActivityStatistics;
 exports.getClubApplications = getClubApplications;
 exports.getClubDetail = getClubDetail;
 exports.getClubList = getClubList;
 exports.getClubMembers = getClubMembers;
+exports.getClubStatistics = getClubStatistics;
 exports.getUserInfo = getUserInfo;
 exports.getUserList = getUserList;
 exports.joinActivity = joinActivity;

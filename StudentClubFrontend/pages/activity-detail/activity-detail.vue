@@ -79,14 +79,14 @@
           <view class="chart-section">
             <view class="chart-title">柱状图</view>
             <view class="echarts-container">
-              <view class="echarts-item" id="barChart" v-if="statisticsLoaded"></view>
+              <canvas canvas-id="barChart" id="barChart" class="echarts-item" v-if="statisticsLoaded"></canvas>
             </view>
           </view>
           
           <view class="chart-section">
             <view class="chart-title">饼图</view>
             <view class="echarts-container">
-              <view class="echarts-item" id="pieChart" v-if="statisticsLoaded"></view>
+              <canvas canvas-id="pieChart" id="pieChart" class="echarts-item" v-if="statisticsLoaded"></canvas>
             </view>
           </view>
         </view>
@@ -104,8 +104,15 @@
 </template>
 
 <script>
-import * as echarts from 'echarts'
 import { getActivityDetail, getActivityParticipants, joinActivity, checkInActivity, archiveActivity, getClubDetail, getClubMembers, getActivityStatistics } from '@/api/index.js'
+
+// #ifdef H5
+import uCharts from '@/static/js/u-charts.js'
+// #endif
+// #ifndef H5
+const uChartsModule = require('../../static/js/u-charts.js')
+const uCharts = uChartsModule.default || uChartsModule
+// #endif
 
 export default {
   data() {
@@ -123,7 +130,10 @@ export default {
         sign_up_count: 0,
         check_in_count: 0
       },
-      statisticsLoaded: false
+      statisticsLoaded: false,
+      cWidth: 0,
+      cHeight: 0,
+      pixelRatio: 1
     }
   },
   
@@ -190,6 +200,14 @@ export default {
   
   onLoad(options) {
     this.activityId = options.id
+    // #ifdef H5
+    this.cWidth = uni.upx2px(700)
+    this.cHeight = uni.upx2px(500)
+    // #endif
+    // #ifndef H5
+    this.cWidth = uni.upx2px(500)
+    this.cHeight = uni.upx2px(350)
+    // #endif
     this.loadActivityDetail()
     this.loadParticipants()
   },
@@ -469,114 +487,96 @@ export default {
     },
     
     initBarChart() {
-      const barChart = echarts.init(document.getElementById('barChart'))
-      const option = {
-        tooltip: {
-          trigger: 'axis',
-          axisPointer: {
-            type: 'shadow'
-          }
+      new uCharts({
+        $this: this,
+        canvasId: 'barChart',
+        type: 'column',
+        padding: [10, 10, 0, 10],
+        legend: {
+          show: false
         },
+        fontSize: 12,
+        background: '#FFFFFF',
+        pixelRatio: this.pixelRatio,
+        animation: true,
+        categories: ['报名', '签到'],
+        series: [{
+          name: '人数',
+          data: [
+            {
+              value: this.statistics.sign_up_count || 0,
+              color: '#f59e0b'
+            },
+            {
+              value: this.statistics.check_in_count || 0,
+              color: '#52c41a'
+            }
+          ]
+        }],
         xAxis: {
-          type: 'category',
-          data: ['报名', '签到'],
-          axisLabel: {
-            color: '#666',
-            fontSize: 12
-          }
+          disableGrid: true,
+          axisLine: true,
+          axisLineColor: '#CCCCCC'
         },
         yAxis: {
-          type: 'value',
           min: 0,
-          scale: true,
-          minInterval: 1,
-          axisLabel: {
-            color: '#666',
-            fontSize: 12
+          gridType: 'dash',
+          splitNumber: 5,
+          format: (val) => {
+            return val.toFixed(0)
           }
         },
-        series: [
-          {
-            name: '人数',
-            type: 'bar',
-            data: [
-              {
-                value: this.statistics.sign_up_count || 0,
-                itemStyle: {
-                  color: '#f59e0b'
-                }
-              },
-              {
-                value: this.statistics.check_in_count || 0,
-                itemStyle: {
-                  color: '#52c41a'
-                }
-              }
-            ],
-            barWidth: '60%',
-            itemStyle: {
-              borderRadius: [8, 8, 8, 8]
-            },
-            label: {
-              show: true,
-              position: 'top',
-              color: '#333',
-              fontSize: 14,
-              fontWeight: 'bold'
-            }
+        dataLabel: true,
+        width: this.cWidth * this.pixelRatio,
+        height: this.cHeight * this.pixelRatio,
+        extra: {
+          column: {
+            type: 'group',
+            width: this.cWidth * this.pixelRatio * 0.4 / 2,
+            barBorderRadius: [8, 8, 8, 8]
           }
-        ]
-      }
-      barChart.setOption(option)
+        }
+      })
     },
     
     initPieChart() {
-      const pieChart = echarts.init(document.getElementById('pieChart'))
-      const option = {
-        tooltip: {
-          trigger: 'item'
-        },
+      new uCharts({
+        $this: this,
+        canvasId: 'pieChart',
+        type: 'pie',
+        fontSize: 12,
+        padding: [10, 10, 0, 10],
         legend: {
-          orient: 'vertical',
-          left: 'left',
-          data: ['报名', '签到']
+          show: true,
+          position: 'right',
+          float: 'center',
+          itemGap: 10,
+          padding: 5,
+          lineHeight: 20,
+          margin: 5
         },
-        series: [
-          {
-            name: '统计数据',
-            type: 'pie',
-            radius: '70%',
-            data: [
-              {
-                value: this.statistics.sign_up_count || 0,
-                name: '报名',
-                itemStyle: {
-                  color: '#f59e0b'
-                }
-              },
-              {
-                value: this.statistics.check_in_count || 0,
-                name: '签到',
-                itemStyle: {
-                  color: '#52c41a'
-                }
-              }
-            ],
-            emphasis: {
-              itemStyle: {
-                shadowBlur: 10,
-                shadowOffsetX: 0,
-                shadowColor: 'rgba(0, 0, 0, 0.5)'
-              }
-            },
-            label: {
-              show: true,
-              formatter: '{b}: {c}人'
-            }
+        background: '#FFFFFF',
+        pixelRatio: this.pixelRatio,
+        series: [{
+          name: '报名',
+          data: this.statistics.sign_up_count || 0,
+          color: '#f59e0b'
+        }, {
+          name: '签到',
+          data: this.statistics.check_in_count || 0,
+          color: '#52c41a'
+        }],
+        animation: true,
+        width: this.cWidth * this.pixelRatio,
+        height: this.cHeight * this.pixelRatio,
+        dataLabel: true,
+        extra: {
+          pie: {
+            lableWidth: 15,
+            offsetAngle: -90
           }
-        ]
-      }
-      pieChart.setOption(option)
+        }
+      })
     }
   }
 }
@@ -920,19 +920,33 @@ export default {
 }
 
 .chart-section {
-  margin-top: 40rpx;
+  margin-top: 30rpx;
 }
 
 .echarts-container {
   background: #f8f8f8;
   border-radius: 12rpx;
-  padding: 40rpx;
+  padding: 20rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .echarts-item {
-  width: 100%;
-  height: 400rpx;
+  background: #FFFFFF;
 }
+/* #ifdef H5 */
+.echarts-item {
+  width: 700rpx;
+  height: 500rpx;
+}
+/* #endif */
+/* #ifndef H5 */
+.echarts-item {
+  width: 500rpx;
+  height: 350rpx;
+}
+/* #endif */
 
 .pie-chart {
   display: flex;
