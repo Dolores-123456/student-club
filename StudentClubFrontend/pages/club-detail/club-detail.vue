@@ -177,16 +177,18 @@ export default {
     this.clubId = options.id
     this.checkAdmin()
     this.loadClubDetail()
-    this.loadMembers()
+    this.loadMembers().then(() => {
+      this.loadActivities()
+    })
     this.loadApplications()
-    this.loadActivities()
   },
   
   onShow() {
     this.loadClubDetail()
-    this.loadMembers()
+    this.loadMembers().then(() => {
+      this.loadActivities()
+    })
     this.loadApplications()
-    this.loadActivities()
   },
   
   methods: {
@@ -216,8 +218,10 @@ export default {
           this.memberCount = res.data.total_elements || 0
           this.checkMembership()
         }
+        return res
       } catch (error) {
         console.error('加载成员列表失败', error)
+        throw error
       }
     },
     
@@ -239,11 +243,17 @@ export default {
     
     async loadActivities() {
       try {
-        const res = await getActivityList({
+        const params = {
           club_id: this.clubId,
           page: 0,
           size: 100
-        })
+        }
+        
+        if (!this.isPresident && !this.isAdmin) {
+          params.audit_status = 'NOT_REQUIRED,PASSED'
+        }
+        
+        const res = await getActivityList(params)
         console.log('社团活动响应:', res)
         
         if (res.success === true) {

@@ -13,9 +13,20 @@
     
     <view class="activity-list">
       <view class="activity-item" v-for="activity in activityList" :key="activity.id" @click="goToDetail(activity.id)">
-        <view class="activity-info">
-          <text class="activity-name">{{ activity.title }}</text>
-          <text class="activity-desc">{{ activity.description }}</text>
+        <view class="activity-image">
+          <image 
+            :src="activity.image || getDefaultActivityImage(activity.title)" 
+            mode="aspectFill" 
+            class="activity-img"
+            lazy-load
+          ></image>
+        </view>
+        <view class="activity-content">
+          <view class="activity-header">
+            <text class="activity-name">{{ activity.title }}</text>
+            <text class="activity-audit" :class="getAuditClass(activity.audit_status)">{{ getAuditText(activity.audit_status) }}</text>
+          </view>
+          <text class="activity-desc">{{ activity.content || activity.description }}</text>
           <view class="activity-meta">
             <view class="meta-item">
               <uni-icons type="calendar" size="14" color="#999"></uni-icons>
@@ -26,16 +37,17 @@
               <text>{{ activity.location }}</text>
             </view>
           </view>
-          <view class="activity-status">
-            <text class="status-tag" :class="getStatusClass(activity.status)">{{ getStatusText(activity.status) }}</text>
-            <text class="audit-tag" :class="getAuditClass(activity.audit_status)">{{ getAuditText(activity.audit_status) }}</text>
+          <view class="activity-footer">
+            <view class="meta-item">
+              <uni-icons type="person" size="14" color="#999"></uni-icons>
+              <text>已报名{{ activity.registered_count || 0 }}</text>
+            </view>
+          </view>
+          <view class="activity-actions" v-if="isAdmin && activity.audit_status === 'REQUIRED' && activity.status !== 'ENDED'">
+            <button class="action-btn approve" size="mini" @click.stop="approveActivity(activity.id)">同意</button>
+            <button class="action-btn reject" size="mini" @click.stop="rejectActivity(activity.id)">拒绝</button>
           </view>
         </view>
-        <view class="activity-actions" v-if="isAdmin && activity.audit_status === 'REQUIRED' && activity.status !== 'ENDED'">
-          <button class="action-btn approve" size="mini" @click.stop="approveActivity(activity.id)">同意</button>
-          <button class="action-btn reject" size="mini" @click.stop="rejectActivity(activity.id)">拒绝</button>
-        </view>
-        <text class="activity-arrow" v-else>›</text>
       </view>
       
       <view class="empty" v-if="activityList.length === 0 && !loading">
@@ -59,6 +71,7 @@
 
 <script>
 import { getActivityList, getClubList, approveActivity, rejectActivity } from '@/api/index.js'
+import { getImageByKeyword, getStableImage } from '@/utils/imageLibrary.js'
 
 export default {
   data() {
@@ -82,12 +95,16 @@ export default {
   },
   
   onShow() {
+    this.page = 0
+    this.hasMore = true
+    this.activityList = []
     this.loadActivityList()
   },
   
   onPullDownRefresh() {
-    this.page = 1
+    this.page = 0
     this.hasMore = true
+    this.activityList = []
     this.loadActivityList()
   },
   
@@ -148,7 +165,7 @@ export default {
         console.log('活动列表响应:', res)
         
         if (res.success === true) {
-          if (this.page === 1) {
+          if (this.page === 0) {
             this.activityList = res.data.content || []
           } else {
             this.activityList = [...this.activityList, ...(res.data.content || [])]
@@ -313,6 +330,10 @@ export default {
         'ENDED': 'ended'
       }
       return classMap[status] || ''
+    },
+    
+    getDefaultActivityImage(title) {
+      return getStableImage(title, 'activity')
     }
   }
 }
@@ -335,40 +356,105 @@ export default {
 
 .activity-item {
   background: #fff;
-  border-radius: 16rpx;
-  padding: 30rpx;
-  margin-bottom: 20rpx;
+  border-radius: 24rpx;
+  margin-bottom: 24rpx;
+  overflow: hidden;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s, box-shadow 0.3s;
   display: flex;
-  align-items: center;
-  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+  flex-direction: row;
 }
 
-.activity-info {
+.activity-item:active {
+  transform: scale(0.98);
+}
+
+.activity-image {
+  flex-shrink: 0;
+  width: 320rpx;
+  height: 240rpx;
+  overflow: hidden;
+}
+
+.activity-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.activity-content {
   flex: 1;
+  padding: 24rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.activity-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 15rpx;
 }
 
 .activity-name {
+  flex: 1;
   display: block;
-  font-size: 32rpx;
+  font-size: 34rpx;
   font-weight: bold;
   color: #333;
-  margin-bottom: 10rpx;
+  line-height: 1.4;
+}
+
+.activity-audit {
+  flex-shrink: 0;
+  padding: 6rpx 20rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  margin-left: 15rpx;
+  background: #f5f5f5;
+  color: #666;
+}
+
+.activity-audit.not-required,
+.activity-audit.passed {
+  background: linear-gradient(135deg, #f6ffed 0%, #d9f7be 100%);
+  color: #52c41a;
+}
+
+.activity-audit.required {
+  background: linear-gradient(135deg, #fff7e6 0%, #ffe7ba 100%);
+  color: #fa8c16;
+}
+
+.activity-audit.rejected {
+  background: linear-gradient(135deg, #fff1f0 0%, #ffccc7 100%);
+  color: #ff4d4f;
 }
 
 .activity-desc {
-  display: block;
-  font-size: 28rpx;
-  color: #666;
-  margin-bottom: 15rpx;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 28rpx;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 20rpx;
 }
 
 .activity-meta {
   display: flex;
-  gap: 20rpx;
-  margin-bottom: 10rpx;
+  gap: 30rpx;
+  margin-bottom: 15rpx;
+}
+
+.activity-footer {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 15rpx;
+  border-top: 1rpx solid #f0f0f0;
 }
 
 .meta-item {
@@ -379,125 +465,36 @@ export default {
   color: #999;
 }
 
-.activity-status {
-  margin-top: 10rpx;
-  display: flex;
-  gap: 10rpx;
-}
-
-.status-tag {
-  display: inline-block;
-  padding: 6rpx 16rpx;
-  border-radius: 20rpx;
-  font-size: 22rpx;
-}
-
-.audit-tag {
-  display: inline-block;
-  padding: 6rpx 16rpx;
-  border-radius: 20rpx;
-  font-size: 22rpx;
-}
-
-.audit-tag.not-required {
-  background: #f6ffed;
-  color: #52c41a;
-}
-
-.audit-tag.required {
-  background: #fff7e6;
-  color: #fa8c16;
-}
-
-.audit-tag.passed {
-  background: #f6ffed;
-  color: #52c41a;
-}
-
-.audit-tag.rejected {
-  background: #fff1f0;
-  color: #ff4d4f;
-}
-
-.status-tag.active {
-  background: #f6ffed;
-  color: #52c41a;
-}
-
-.status-tag.ended {
-  background: #fff1f0;
-  color: #ff4d4f;
-}
-
-.status-tag.draft {
-  background: #f0f0f0;
-  color: #999;
-}
-
-.status-tag.published {
-  background: #e6f7ff;
-  color: #1890ff;
-}
-
-.status-tag.ongoing {
-  background: #f6ffed;
-  color: #52c41a;
-}
-
-.status-tag.completed {
-  background: #fff7e6;
-  color: #fa8c16;
-}
-
-.status-tag.archived {
-  background: #fff1f0;
-  color: #ff4d4f;
-}
-
-.activity-arrow {
-  font-size: 48rpx;
-  color: #999;
-  margin-left: 20rpx;
-}
-
 .activity-actions {
   display: flex;
-  gap: 10rpx;
-  margin-left: 20rpx;
+  gap: 15rpx;
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #f0f0f0;
 }
 
 .action-btn.approve {
-  background: #52c41a;
+  flex: 1;
+  height: 72rpx;
+  line-height: 72rpx;
+  background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%);
   color: #fff;
   border: none;
-  padding: 10rpx 20rpx;
-  font-size: 24rpx;
-  border-radius: 8rpx;
+  font-size: 28rpx;
+  border-radius: 36rpx;
+  box-shadow: 0 4rpx 12rpx rgba(82, 196, 26, 0.3);
 }
 
 .action-btn.reject {
-  background: #ff4d4f;
+  flex: 1;
+  height: 72rpx;
+  line-height: 72rpx;
+  background: linear-gradient(135deg, #ff4d4f 0%, #ff7875 100%);
   color: #fff;
   border: none;
-  padding: 10rpx 20rpx;
-  font-size: 24rpx;
-  border-radius: 8rpx;
-}
-
-@media screen and (max-width: 768px) {
-  .action-btn.approve,
-  .action-btn.reject {
-    padding: 8rpx 16rpx;
-    font-size: 22rpx;
-  }
-}
-
-@media screen and (max-width: 480px) {
-  .action-btn.approve,
-  .action-btn.reject {
-    padding: 6rpx 12rpx;
-    font-size: 20rpx;
-  }
+  font-size: 28rpx;
+  border-radius: 36rpx;
+  box-shadow: 0 4rpx 12rpx rgba(255, 77, 79, 0.3);
 }
 
 .empty, .loading {

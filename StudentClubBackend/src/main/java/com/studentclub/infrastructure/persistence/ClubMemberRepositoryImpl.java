@@ -40,4 +40,9 @@ public class ClubMemberRepositoryImpl implements ClubMemberRepository {
     public boolean existsByClubIdAndUserId(Long clubId, Long userId) {
         return clubMemberMapper.existsByClubIdAndUserId(clubId, userId);
     }
+
+    @Override
+    public Long countByClubId(Long clubId) {
+        return clubMemberMapper.countByClubId(clubId);
+    }
 }

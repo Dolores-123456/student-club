@@ -1,6 +1,7 @@
 package com.studentclub.domain.club;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -35,6 +36,13 @@ public class Club {
 
     @Column(nullable = false)
     private String status; // ACTIVE, DISBANDED
+
+    @Column(columnDefinition = "TEXT")
+    private String image;
+
+    @JsonProperty("member_count")
+    @Transient
+    private Long memberCount;
 
     public Club(String name, String description, Long presidentId) {
         this.name = name;

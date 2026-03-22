@@ -8,8 +8,25 @@ const _sfc_main = {
         username: "",
         password: ""
       },
-      loading: false
+      loading: false,
+      showResetModal: false,
+      resetForm: {
+        username: "",
+        userId: "",
+        newPassword: "",
+        confirmPassword: ""
+      },
+      resetLoading: false
     };
+  },
+  watch: {
+    showResetModal(val) {
+      if (val) {
+        this.$refs.resetPopup.open();
+      } else {
+        this.$refs.resetPopup.close();
+      }
+    }
   },
   methods: {
     async handleLogin() {
@@ -26,15 +43,15 @@ const _sfc_main = {
           username: this.formData.username,
           password: this.formData.password
         });
-        common_vendor.index.__f__("log", "at pages/login/login.vue:67", "登录响应:", res);
+        common_vendor.index.__f__("log", "at pages/login/login.vue:137", "登录响应:", res);
         if (res.success) {
-          common_vendor.index.__f__("log", "at pages/login/login.vue:70", "保存 token:", res.data.token);
+          common_vendor.index.__f__("log", "at pages/login/login.vue:140", "保存 token:", res.data.token);
           common_vendor.index.setStorageSync("token", res.data.token);
           try {
             const userInfoRes = await api_index.getUserInfo(res.data.user_id);
-            common_vendor.index.__f__("log", "at pages/login/login.vue:76", "获取用户信息响应:", userInfoRes);
+            common_vendor.index.__f__("log", "at pages/login/login.vue:146", "获取用户信息响应:", userInfoRes);
             if (userInfoRes.success) {
-              common_vendor.index.__f__("log", "at pages/login/login.vue:79", "保存 userInfo:", userInfoRes.data);
+              common_vendor.index.__f__("log", "at pages/login/login.vue:149", "保存 userInfo:", userInfoRes.data);
               common_vendor.index.setStorageSync("userInfo", userInfoRes.data);
               common_vendor.index.showToast({
                 title: "登录成功",
@@ -52,7 +69,7 @@ const _sfc_main = {
               });
             }
           } catch (error) {
-            common_vendor.index.__f__("error", "at pages/login/login.vue:99", "获取用户信息失败", error);
+            common_vendor.index.__f__("error", "at pages/login/login.vue:169", "获取用户信息失败", error);
             common_vendor.index.showToast({
               title: "获取用户信息失败",
               icon: "none"
@@ -65,7 +82,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/login/login.vue:112", "登录失败", error);
+        common_vendor.index.__f__("error", "at pages/login/login.vue:182", "登录失败", error);
         common_vendor.index.showToast({
           title: "登录失败，请重试",
           icon: "none"
@@ -78,16 +95,92 @@ const _sfc_main = {
       common_vendor.index.navigateTo({
         url: "/pages/register/register"
       });
+    },
+    closeResetModal() {
+      this.showResetModal = false;
+      this.resetForm = {
+        username: "",
+        userId: "",
+        newPassword: "",
+        confirmPassword: ""
+      };
+    },
+    async handleResetPassword() {
+      if (!this.resetForm.username) {
+        common_vendor.index.showToast({
+          title: "请输入用户名",
+          icon: "none"
+        });
+        return;
+      }
+      if (!this.resetForm.userId) {
+        common_vendor.index.showToast({
+          title: "请输入用户ID",
+          icon: "none"
+        });
+        return;
+      }
+      if (!this.resetForm.newPassword) {
+        common_vendor.index.showToast({
+          title: "请输入新密码",
+          icon: "none"
+        });
+        return;
+      }
+      if (!this.resetForm.confirmPassword) {
+        common_vendor.index.showToast({
+          title: "请再次输入新密码",
+          icon: "none"
+        });
+        return;
+      }
+      if (this.resetForm.newPassword !== this.resetForm.confirmPassword) {
+        common_vendor.index.showToast({
+          title: "两次输入的密码不一致",
+          icon: "none"
+        });
+        return;
+      }
+      this.resetLoading = true;
+      try {
+        const res = await api_index.resetPassword({
+          username: this.resetForm.username,
+          user_id: Number(this.resetForm.userId),
+          new_password: this.resetForm.newPassword
+        });
+        if (res.success) {
+          common_vendor.index.showToast({
+            title: "密码重置成功",
+            icon: "success"
+          });
+          this.closeResetModal();
+        } else {
+          common_vendor.index.showToast({
+            title: res.message || "密码重置失败",
+            icon: "none"
+          });
+        }
+      } catch (error) {
+        common_vendor.index.__f__("error", "at pages/login/login.vue:270", "密码重置失败", error);
+        common_vendor.index.showToast({
+          title: "密码重置失败，请重试",
+          icon: "none"
+        });
+      } finally {
+        this.resetLoading = false;
+      }
     }
   }
 };
 if (!Array) {
   const _easycom_uni_easyinput2 = common_vendor.resolveComponent("uni-easyinput");
-  _easycom_uni_easyinput2();
+  const _easycom_uni_popup2 = common_vendor.resolveComponent("uni-popup");
+  (_easycom_uni_easyinput2 + _easycom_uni_popup2)();
 }
 const _easycom_uni_easyinput = () => "../../uni_modules/uni-easyinput/components/uni-easyinput/uni-easyinput.js";
+const _easycom_uni_popup = () => "../../uni_modules/uni-popup/components/uni-popup/uni-popup.js";
 if (!Math) {
-  _easycom_uni_easyinput();
+  (_easycom_uni_easyinput + _easycom_uni_popup)();
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
@@ -107,7 +200,45 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     e: common_vendor.o((...args) => $options.handleLogin && $options.handleLogin(...args)),
     f: $data.loading,
-    g: common_vendor.o((...args) => $options.goToRegister && $options.goToRegister(...args))
+    g: common_vendor.o((...args) => $options.goToRegister && $options.goToRegister(...args)),
+    h: common_vendor.o(($event) => $data.showResetModal = true),
+    i: common_vendor.o(($event) => $data.resetForm.username = $event),
+    j: common_vendor.p({
+      placeholder: "请输入用户名",
+      clearable: true,
+      modelValue: $data.resetForm.username
+    }),
+    k: common_vendor.o(($event) => $data.resetForm.userId = $event),
+    l: common_vendor.p({
+      placeholder: "请输入用户ID",
+      type: "number",
+      clearable: true,
+      modelValue: $data.resetForm.userId
+    }),
+    m: common_vendor.o(($event) => $data.resetForm.newPassword = $event),
+    n: common_vendor.p({
+      placeholder: "请输入新密码",
+      type: "password",
+      clearable: true,
+      passwordIcon: true,
+      modelValue: $data.resetForm.newPassword
+    }),
+    o: common_vendor.o(($event) => $data.resetForm.confirmPassword = $event),
+    p: common_vendor.p({
+      placeholder: "请再次输入新密码",
+      type: "password",
+      clearable: true,
+      passwordIcon: true,
+      modelValue: $data.resetForm.confirmPassword
+    }),
+    q: common_vendor.o((...args) => $options.closeResetModal && $options.closeResetModal(...args)),
+    r: common_vendor.o((...args) => $options.handleResetPassword && $options.handleResetPassword(...args)),
+    s: $data.resetLoading,
+    t: common_vendor.sr("resetPopup", "e4e4508d-2"),
+    v: common_vendor.p({
+      type: "center",
+      ["mask-click"]: false
+    })
   };
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-e4e4508d"]]);

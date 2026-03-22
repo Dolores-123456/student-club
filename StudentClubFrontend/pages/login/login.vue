@@ -30,12 +30,64 @@
         <text>还没有账号？</text>
         <text class="link" @click="goToRegister">立即注册</text>
       </view>
+      
+      <view class="forgot-link">
+        <text class="link" @click="showResetModal = true">忘记密码？</text>
+      </view>
     </view>
+    
+    <uni-popup ref="resetPopup" type="center" :mask-click="false">
+      <view class="reset-modal">
+        <view class="modal-title">重置密码</view>
+        
+        <view class="form-item">
+          <uni-easyinput 
+            v-model="resetForm.username" 
+            placeholder="请输入用户名"
+            :clearable="true"
+          ></uni-easyinput>
+        </view>
+        
+        <view class="form-item">
+          <uni-easyinput 
+            v-model="resetForm.userId" 
+            placeholder="请输入用户ID"
+            type="number"
+            :clearable="true"
+          ></uni-easyinput>
+        </view>
+        
+        <view class="form-item">
+          <uni-easyinput 
+            v-model="resetForm.newPassword" 
+            placeholder="请输入新密码"
+            type="password"
+            :clearable="true"
+            :passwordIcon="true"
+          ></uni-easyinput>
+        </view>
+        
+        <view class="form-item">
+          <uni-easyinput 
+            v-model="resetForm.confirmPassword" 
+            placeholder="请再次输入新密码"
+            type="password"
+            :clearable="true"
+            :passwordIcon="true"
+          ></uni-easyinput>
+        </view>
+        
+        <view class="modal-btns">
+          <button class="cancel-btn" @click="closeResetModal">取消</button>
+          <button class="confirm-btn" @click="handleResetPassword" :loading="resetLoading">确认</button>
+        </view>
+      </view>
+    </uni-popup>
   </view>
 </template>
 
 <script>
-import { login, getUserInfo } from '@/api/index.js'
+import { login, getUserInfo, resetPassword } from '@/api/index.js'
 
 export default {
   data() {
@@ -44,7 +96,25 @@ export default {
         username: '',
         password: ''
       },
-      loading: false
+      loading: false,
+      showResetModal: false,
+      resetForm: {
+        username: '',
+        userId: '',
+        newPassword: '',
+        confirmPassword: ''
+      },
+      resetLoading: false
+    }
+  },
+  
+  watch: {
+    showResetModal(val) {
+      if (val) {
+        this.$refs.resetPopup.open()
+      } else {
+        this.$refs.resetPopup.close()
+      }
     }
   },
   
@@ -110,8 +180,9 @@ export default {
         }
       } catch (error) {
         console.error('登录失败', error)
+        const errorMsg = error.data?.message || error.message || '登录失败，请重试'
         uni.showToast({
-          title: '登录失败，请重试',
+          title: errorMsg,
           icon: 'none'
         })
       } finally {
@@ -123,6 +194,88 @@ export default {
       uni.navigateTo({
         url: '/pages/register/register'
       })
+    },
+    
+    closeResetModal() {
+      this.showResetModal = false
+      this.resetForm = {
+        username: '',
+        userId: '',
+        newPassword: '',
+        confirmPassword: ''
+      }
+    },
+    
+    async handleResetPassword() {
+      if (!this.resetForm.username) {
+        uni.showToast({
+          title: '请输入用户名',
+          icon: 'none'
+        })
+        return
+      }
+      
+      if (!this.resetForm.userId) {
+        uni.showToast({
+          title: '请输入用户ID',
+          icon: 'none'
+        })
+        return
+      }
+      
+      if (!this.resetForm.newPassword) {
+        uni.showToast({
+          title: '请输入新密码',
+          icon: 'none'
+        })
+        return
+      }
+      
+      if (!this.resetForm.confirmPassword) {
+        uni.showToast({
+          title: '请再次输入新密码',
+          icon: 'none'
+        })
+        return
+      }
+      
+      if (this.resetForm.newPassword !== this.resetForm.confirmPassword) {
+        uni.showToast({
+          title: '两次输入的密码不一致',
+          icon: 'none'
+        })
+        return
+      }
+      
+      this.resetLoading = true
+      try {
+        const res = await resetPassword({
+          username: this.resetForm.username,
+          user_id: Number(this.resetForm.userId),
+          new_password: this.resetForm.newPassword
+        })
+        
+        if (res.success) {
+          uni.showToast({
+            title: '密码重置成功',
+            icon: 'success'
+          })
+          this.closeResetModal()
+        } else {
+          uni.showToast({
+            title: res.message || '密码重置失败',
+            icon: 'none'
+          })
+        }
+      } catch (error) {
+        console.error('密码重置失败', error)
+        uni.showToast({
+          title: '密码重置失败，请重试',
+          icon: 'none'
+        })
+      } finally {
+        this.resetLoading = false
+      }
     }
   }
 }
@@ -188,5 +341,54 @@ export default {
 .link {
   color: #667eea;
   margin-left: 10rpx;
+}
+
+.forgot-link {
+  text-align: center;
+  margin-top: 20rpx;
+  font-size: 28rpx;
+}
+
+.reset-modal {
+  width: 600rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 40rpx;
+}
+
+.modal-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 40rpx;
+  color: #333;
+}
+
+.modal-btns {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 40rpx;
+}
+
+.cancel-btn {
+  width: 45%;
+  height: 80rpx;
+  line-height: 80rpx;
+  background: #f5f5f5;
+  color: #666;
+  font-size: 28rpx;
+  border: none;
+  border-radius: 40rpx;
+}
+
+.confirm-btn {
+  width: 45%;
+  height: 80rpx;
+  line-height: 80rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  font-size: 28rpx;
+  border: none;
+  border-radius: 40rpx;
 }
 </style>

@@ -1,6 +1,7 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
 const api_index = require("../../api/index.js");
+const utils_imageLibrary = require("../../utils/imageLibrary.js");
 const _sfc_main = {
   data() {
     return {
@@ -51,12 +52,12 @@ const _sfc_main = {
           page: 0,
           size: 1
         });
-        common_vendor.index.__f__("log", "at pages/activities/activities.vue:120", "社团列表响应:", res);
+        common_vendor.index.__f__("log", "at pages/activities/activities.vue:140", "社团列表响应:", res);
         if (res.success === true) {
           this.isClubPresident = res.data.content && res.data.content.length > 0;
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/activities/activities.vue:126", "检查社团负责人失败", error);
+        common_vendor.index.__f__("error", "at pages/activities/activities.vue:146", "检查社团负责人失败", error);
       }
     },
     async loadActivityList() {
@@ -74,7 +75,7 @@ const _sfc_main = {
           params.audit_status = ["PASSED", "NOT_REQUIRED"];
         }
         const res = await api_index.getActivityList(params);
-        common_vendor.index.__f__("log", "at pages/activities/activities.vue:148", "活动列表响应:", res);
+        common_vendor.index.__f__("log", "at pages/activities/activities.vue:168", "活动列表响应:", res);
         if (res.success === true) {
           if (this.page === 1) {
             this.activityList = res.data.content || [];
@@ -84,7 +85,7 @@ const _sfc_main = {
           this.hasMore = !res.data.last;
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/activities/activities.vue:160", "加载活动列表失败", error);
+        common_vendor.index.__f__("error", "at pages/activities/activities.vue:180", "加载活动列表失败", error);
       } finally {
         this.loading = false;
         common_vendor.index.stopPullDownRefresh();
@@ -142,7 +143,7 @@ const _sfc_main = {
     async approveActivity(activityId) {
       try {
         const res = await api_index.approveActivity(activityId);
-        common_vendor.index.__f__("log", "at pages/activities/activities.vue:227", "同意活动响应:", res);
+        common_vendor.index.__f__("log", "at pages/activities/activities.vue:247", "同意活动响应:", res);
         if (res.success === true) {
           common_vendor.index.showToast({
             title: "已同意",
@@ -156,7 +157,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/activities/activities.vue:242", "同意活动失败", error);
+        common_vendor.index.__f__("error", "at pages/activities/activities.vue:262", "同意活动失败", error);
         common_vendor.index.showToast({
           title: "操作失败",
           icon: "none"
@@ -166,7 +167,7 @@ const _sfc_main = {
     async rejectActivity(activityId) {
       try {
         const res = await api_index.rejectActivity(activityId);
-        common_vendor.index.__f__("log", "at pages/activities/activities.vue:253", "拒绝活动响应:", res);
+        common_vendor.index.__f__("log", "at pages/activities/activities.vue:273", "拒绝活动响应:", res);
         if (res.success === true) {
           common_vendor.index.showToast({
             title: "已拒绝",
@@ -180,7 +181,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/activities/activities.vue:268", "拒绝活动失败", error);
+        common_vendor.index.__f__("error", "at pages/activities/activities.vue:288", "拒绝活动失败", error);
         common_vendor.index.showToast({
           title: "操作失败",
           icon: "none"
@@ -224,6 +225,9 @@ const _sfc_main = {
         "ENDED": "ended"
       };
       return classMap[status] || "";
+    },
+    getDefaultActivityImage(title) {
+      return utils_imageLibrary.getStableImage(title, "activity");
     }
   }
 };
@@ -250,23 +254,29 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     g: common_vendor.f($data.activityList, (activity, k0, i0) => {
       return common_vendor.e({
-        a: common_vendor.t(activity.title),
-        b: common_vendor.t(activity.description),
-        c: "aeaf27eb-1-" + i0,
-        d: common_vendor.t($options.formatTimestamp(activity.start_time)),
-        e: "aeaf27eb-2-" + i0,
-        f: common_vendor.t(activity.location),
-        g: common_vendor.t($options.getStatusText(activity.status)),
-        h: common_vendor.n($options.getStatusClass(activity.status)),
-        i: common_vendor.t($options.getAuditText(activity.audit_status)),
-        j: common_vendor.n($options.getAuditClass(activity.audit_status)),
-        k: $data.isAdmin && activity.audit_status === "REQUIRED" && activity.status !== "ENDED"
+        a: activity.image || $options.getDefaultActivityImage(activity.title),
+        b: common_vendor.t($options.getStatusText(activity.status)),
+        c: common_vendor.n($options.getStatusClass(activity.status)),
+        d: common_vendor.t(activity.title),
+        e: common_vendor.t($options.getAuditText(activity.audit_status)),
+        f: common_vendor.n($options.getAuditClass(activity.audit_status)),
+        g: common_vendor.t(activity.content || activity.description),
+        h: "aeaf27eb-1-" + i0,
+        i: common_vendor.t($options.formatTimestamp(activity.start_time)),
+        j: "aeaf27eb-2-" + i0,
+        k: common_vendor.t(activity.location),
+        l: "aeaf27eb-3-" + i0,
+        m: common_vendor.t(activity.registered_count || 0),
+        n: common_vendor.t(activity.max_participants || "∞"),
+        o: "aeaf27eb-4-" + i0,
+        p: common_vendor.t(activity.credit || 0),
+        q: $data.isAdmin && activity.audit_status === "REQUIRED" && activity.status !== "ENDED"
       }, $data.isAdmin && activity.audit_status === "REQUIRED" && activity.status !== "ENDED" ? {
-        l: common_vendor.o(($event) => $options.approveActivity(activity.id), activity.id),
-        m: common_vendor.o(($event) => $options.rejectActivity(activity.id), activity.id)
+        r: common_vendor.o(($event) => $options.approveActivity(activity.id), activity.id),
+        s: common_vendor.o(($event) => $options.rejectActivity(activity.id), activity.id)
       } : {}, {
-        n: activity.id,
-        o: common_vendor.o(($event) => $options.goToDetail(activity.id), activity.id)
+        t: activity.id,
+        v: common_vendor.o(($event) => $options.goToDetail(activity.id), activity.id)
       });
     }),
     h: common_vendor.p({
@@ -279,27 +289,37 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       size: "14",
       color: "#999"
     }),
-    j: $data.activityList.length === 0 && !$data.loading
+    j: common_vendor.p({
+      type: "person",
+      size: "14",
+      color: "#999"
+    }),
+    k: common_vendor.p({
+      type: "star",
+      size: "14",
+      color: "#ff9500"
+    }),
+    l: $data.activityList.length === 0 && !$data.loading
   }, $data.activityList.length === 0 && !$data.loading ? {} : {}, {
-    k: $data.loading
+    m: $data.loading
   }, $data.loading ? {} : {}, {
-    l: $data.isClubPresident
+    n: $data.isClubPresident
   }, $data.isClubPresident ? {
-    m: common_vendor.p({
+    o: common_vendor.p({
       type: "plusempty",
       size: "50",
       color: "#fff"
     }),
-    n: common_vendor.o((...args) => $options.goToCreate && $options.goToCreate(...args))
+    p: common_vendor.o((...args) => $options.goToCreate && $options.goToCreate(...args))
   } : {}, {
-    o: $data.page > 0
+    q: $data.page > 0
   }, $data.page > 0 ? {
-    p: common_vendor.p({
+    r: common_vendor.p({
       type: "top",
       size: "50",
       color: "#667eea"
     }),
-    q: common_vendor.o((...args) => $options.backToTop && $options.backToTop(...args))
+    s: common_vendor.o((...args) => $options.backToTop && $options.backToTop(...args))
   } : {});
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-aeaf27eb"]]);

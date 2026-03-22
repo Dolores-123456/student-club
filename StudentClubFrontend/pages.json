@@ -89,6 +89,12 @@
 			"style": {
 				"navigationBarTitleText": "活动统计分析"
 			}
+		},
+		{
+			"path": "pages/image-library/image-library",
+			"style": {
+				"navigationBarTitleText": "图片库"
+			}
 		}
 	],
 	"globalStyle": {

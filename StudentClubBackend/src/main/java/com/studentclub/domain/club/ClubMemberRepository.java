@@ -11,4 +11,6 @@ public interface ClubMemberRepository {
     void deleteByClubIdAndUserId(Long clubId, Long userId);
 
     boolean existsByClubIdAndUserId(Long clubId, Long userId);
+
+    Long countByClubId(Long clubId);
 }

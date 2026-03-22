@@ -4,6 +4,7 @@ import com.studentclub.application.UserService;
 import com.studentclub.domain.user.User;
 import com.studentclub.interfaces.common.ApiResponse;
 import com.studentclub.interfaces.user.dto.LoginResponse;
+import com.studentclub.interfaces.user.dto.ResetPasswordRequest;
 import com.studentclub.interfaces.user.dto.UserInfoResponse;
 import com.studentclub.interfaces.user.dto.UserLoginRequest;
 import com.studentclub.interfaces.user.dto.UserRegisterRequest;
@@ -47,5 +48,11 @@ public class UserController {
                 .map(user -> new UserInfoResponse(user.getId(), user.getUsername(), user.getRole().name()))
                 .collect(java.util.stream.Collectors.toList());
         return ResponseEntity.ok(ApiResponse.success("Users retrieved successfully", response));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<ApiResponse<Void>> resetPassword(@RequestBody ResetPasswordRequest request) {
+        userService.resetPassword(request.getUsername(), request.getUserId(), request.getNewPassword());
+        return ResponseEntity.ok(ApiResponse.success("密码重置成功", null));
     }
 }

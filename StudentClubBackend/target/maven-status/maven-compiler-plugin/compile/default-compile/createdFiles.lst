@@ -6,6 +6,7 @@ com\studentclub\interfaces\common\ApiResponse.class
 com\studentclub\domain\application\ApplicationRecordRepository.class
 com\studentclub\interfaces\activity\dto\ActivityRequest.class
 com\studentclub\domain\user\UserRepository.class
+com\studentclub\interfaces\club\dto\ClubStatisticsResponse.class
 com\studentclub\infrastructure\config\InfrastructureProperties$Database$Pool.class
 com\studentclub\application\UserService.class
 com\studentclub\domain\activity\Activity.class
@@ -23,13 +24,17 @@ com\studentclub\interfaces\user\dto\UserInfoResponse.class
 com\studentclub\domain\club\ClubMember.class
 com\studentclub\interfaces\RootController.class
 com\studentclub\StudentClubManagementApplication.class
+com\studentclub\infrastructure\config\WebConfig.class
 com\studentclub\infrastructure\config\InfrastructureProperties.class
+com\studentclub\interfaces\activity\dto\ActivityStatisticsGlobalResponse.class
 com\studentclub\interfaces\user\dto\UserRegisterRequest.class
 com\studentclub\infrastructure\config\SecurityConfig.class
 com\studentclub\interfaces\club\dto\ApplyRequest.class
 com\studentclub\domain\activity\ActivityParticipantRepository.class
 com\studentclub\infrastructure\persistence\mapper\ClubMapper.class
 com\studentclub\infrastructure\persistence\mapper\UserMapper.class
+com\studentclub\interfaces\common\FileUploadController.class
+com\studentclub\interfaces\user\dto\ResetPasswordRequest.class
 com\studentclub\domain\user\User.class
 com\studentclub\infrastructure\security\JwtAuthenticationFilter.class
 com\studentclub\interfaces\activity\ActivityController.class

@@ -34,7 +34,7 @@ public class UserService {
         if (userOpt.isPresent() && passwordEncoder.matches(password, userOpt.get().getPassword())) {
             return jwtUtils.generateToken(username, userOpt.get().getRole().name());
         }
-        throw new IllegalArgumentException("Invalid username or password");
+        throw new IllegalArgumentException("用户名或密码错误");
     }
 
     public User getUserByUsername(String username) {
@@ -49,5 +49,19 @@ public class UserService {
 
     public java.util.List<User> getAllUsers(String keyword) {
         return userRepository.findAll(keyword);
+    }
+
+    @Transactional
+    public void resetPassword(String username, Long userId, String newPassword) {
+        Optional<User> userOpt = userRepository.findById(userId);
+        if (userOpt.isEmpty()) {
+            throw new IllegalArgumentException("用户不存在");
+        }
+        User user = userOpt.get();
+        if (!user.getUsername().equals(username)) {
+            throw new IllegalArgumentException("用户名与ID不匹配");
+        }
+        String encodedPassword = passwordEncoder.encode(newPassword);
+        userRepository.updatePassword(userId, encodedPassword);
     }
 }

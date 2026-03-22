@@ -1,8 +1,10 @@
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\club\dto\ApplyRequest.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\config\InfrastructureProperties.java
+D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\common\FileUploadController.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\persistence\UserRepositoryImpl.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\persistence\ActivityParticipantRepositoryImpl.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\persistence\ClubMemberRepositoryImpl.java
+D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\user\dto\ResetPasswordRequest.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\persistence\ApplicationRecordRepositoryImpl.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\domain\application\ApplicationRecord.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\config\OpenApiConfig.java
@@ -26,6 +28,7 @@ D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\activ
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\user\dto\UserInfoResponse.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\user\dto\UserLoginRequest.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\persistence\mapper\ActivityParticipantMapper.java
+D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\club\dto\ClubStatisticsResponse.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\security\JwtUtils.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\security\JwtAuthenticationFilter.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\application\ActivityService.java
@@ -41,9 +44,11 @@ D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\domain\club\Club
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\common\ApiResponse.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\domain\activity\ActivityParticipant.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\StudentClubManagementApplication.java
+D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\activity\dto\ActivityStatisticsGlobalResponse.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\domain\activity\Activity.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\domain\activity\ActivityRepository.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\user\UserController.java
+D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\config\WebConfig.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\application\UserService.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\domain\club\Club.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\club\ClubController.java

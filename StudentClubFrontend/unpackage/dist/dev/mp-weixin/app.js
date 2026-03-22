@@ -16,6 +16,7 @@ if (!Math) {
   "./pages/activity-edit/activity-edit.js";
   "./pages/club-statistics/club-statistics.js";
   "./pages/activity-statistics/activity-statistics.js";
+  "./pages/image-library/image-library.js";
 }
 const _sfc_main = {
   onLaunch: function() {

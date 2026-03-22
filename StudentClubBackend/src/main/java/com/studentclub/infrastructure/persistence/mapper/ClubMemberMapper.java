@@ -15,4 +15,6 @@ public interface ClubMemberMapper {
     boolean existsByClubIdAndUserId(@Param("clubId") Long clubId, @Param("userId") Long userId);
 
     void deleteByClubIdAndUserId(@Param("clubId") Long clubId, @Param("userId") Long userId);
+
+    Long countByClubId(@Param("clubId") Long clubId);
 }

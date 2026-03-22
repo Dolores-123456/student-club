@@ -18,4 +18,6 @@ public class ActivityRequest {
 
     @JsonProperty("audit_status")
     private com.studentclub.domain.activity.ActivityAuditStatus auditStatus;
+
+    private String image;
 }

@@ -14,6 +14,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.*;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/clubs")
@@ -24,7 +29,8 @@ public class ClubController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<Club>> createClub(@RequestBody ClubRequest request) {
-        Club club = clubService.createClub(request.getName(), request.getDescription(), request.getPresidentId());
+        String imageUrl = request.getImage();
+        Club club = clubService.createClub(request.getName(), request.getDescription(), request.getPresidentId(), imageUrl);
         return ResponseEntity.ok(ApiResponse.success("Club created successfully", club));
     }
 
@@ -51,9 +57,15 @@ public class ClubController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<Club>> updateClub(@PathVariable Long id, @RequestBody ClubRequest request) {
-        return ResponseEntity.ok(ApiResponse.success("Club updated successfully",
-                clubService.updateClub(id, request.getName(), request.getDescription(), request.getPresidentId())));
+    public ResponseEntity<ApiResponse<Club>> updateClub(
+            @PathVariable Long id,
+            @RequestBody ClubRequest request) {
+        
+        System.out.println("Update club request - name: " + request.getName() + ", image: " + request.getImage());
+        String imageUrl = request.getImage();
+        Club updatedClub = clubService.updateClub(id, request.getName(), request.getDescription(), request.getPresidentId(), imageUrl);
+        System.out.println("Updated club image: " + updatedClub.getImage());
+        return ResponseEntity.ok(ApiResponse.success("Club updated successfully", updatedClub));
     }
 
     @PostMapping("/{id}/disband")
@@ -120,5 +132,25 @@ public class ClubController {
     public ResponseEntity<ApiResponse<Void>> rejectApplication(@PathVariable Long id) {
         clubService.rejectApplication(id);
         return ResponseEntity.ok(ApiResponse.success("Application rejected successfully"));
+    }
+
+    private String saveImage(MultipartFile file) throws IOException {
+        String uploadDir = "uploads/images";
+        Path uploadPath = Paths.get(uploadDir);
+        if (!Files.exists(uploadPath)) {
+            Files.createDirectories(uploadPath);
+        }
+
+        String originalFilename = file.getOriginalFilename();
+        String extension = "";
+        if (originalFilename != null && originalFilename.contains(".")) {
+            extension = originalFilename.substring(originalFilename.lastIndexOf("."));
+        }
+        String filename = UUID.randomUUID().toString() + extension;
+
+        Path filePath = uploadPath.resolve(filename);
+        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+
+        return "/api/uploads/images/" + filename;
     }
 }

@@ -74,7 +74,7 @@
             "orientation" : [ "portrait-primary" ]
         },
         "uniStatistics" : {
-            "enable" : true
+            "enable" : false
         }
     },
     "quickapp" : {},
@@ -104,22 +104,13 @@
             "scope.userLocation" : {
                 "desc" : "演示定位能力"
             }
-        },
-        "uniStatistics" : {
-            "enable" : true
         }
     },
     "mp-alipay" : {
         "usingComponents" : true,
-        "uniStatistics" : {
-            "enable" : true
-        }
     },
     "mp-baidu" : {
         "usingComponents" : true,
-        "uniStatistics" : {
-            "enable" : true
-        },
         "dynamicLib" : {
             "editorLib" : {
                 "provider" : "swan-editor"
@@ -128,15 +119,9 @@
     },
     "mp-toutiao" : {
         "usingComponents" : true,
-        "uniStatistics" : {
-            "enable" : true
-        }
     },
     "mp-jd" : {
         "usingComponents" : true,
-        "uniStatistics" : {
-            "enable" : true
-        }
     },
     "h5" : {
         "template" : "template.h5.html",
@@ -153,39 +138,21 @@
         },
         "async" : {
             "timeout" : 20000
-        },
-        "uniStatistics" : {
-            "enable" : true
         }
     },
     "vueVersion" : "3",
     "mp-kuaishou" : {
-        "uniStatistics" : {
-            "enable" : true
-        }
     },
     "mp-lark" : {
-        "uniStatistics" : {
-            "enable" : true
-        }
     },
     "mp-qq" : {
-        "uniStatistics" : {
-            "enable" : true
-        }
     },
     "quickapp-webview-huawei" : {
-        "uniStatistics" : {
-            "enable" : true
-        }
     },
     "quickapp-webview-union" : {
-        "uniStatistics" : {
-            "enable" : true
-        }
     },
     "uniStatistics" : {
         "version" : "2",
-        "enable" : true
+        "enable" : false
     }
 }

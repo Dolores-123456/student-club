@@ -35,7 +35,7 @@ public class ActivityService {
 
     @Transactional
     public Activity publishActivity(Long clubId, String title, String content, Long startTime,
-            String location, ActivityAuditStatus auditStatus) {
+            String location, ActivityAuditStatus auditStatus, String image) {
         if (ActivityAuditStatus.PASSED.equals(auditStatus)) {
             throw new IllegalArgumentException("Activities cannot be published with PASSED status");
         }
@@ -48,6 +48,7 @@ public class ActivityService {
 
         LocalDateTime startDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(startTime), ZoneId.systemDefault());
         Activity activity = new Activity(clubId, title, content, startDateTime, location, auditStatus);
+        activity.setImage(image);
         Activity savedActivity = activityRepository.save(activity);
 
         // Automatically add the club president as a participant
@@ -91,6 +92,18 @@ public class ActivityService {
         response.setLocation(activity.getLocation());
         response.setStatus(activity.getStatus());
         response.setAuditStatus(activity.getAuditStatus());
+        response.setImage(activity.getImage());
+        
+        // Set registered count
+        long registeredCount = participantRepository.countByActivityId(activity.getId());
+        response.setRegisteredCount(registeredCount);
+        
+        // Default max_participants to null (no limit)
+        response.setMaxParticipants(null);
+        
+        // Set credit from activity entity
+        response.setCredit(activity.getCredit() != null ? activity.getCredit() : 0.0);
+        
         return response;
     }
 
@@ -150,7 +163,7 @@ public class ActivityService {
 
     @Transactional
     public ActivityResponse updateActivity(Long id, String title, String content, Long startTime, String location,
-            ActivityAuditStatus newAuditStatus, String operatorUsername) {
+            ActivityAuditStatus newAuditStatus, String operatorUsername, String image) {
         Activity activity = getActivityEntity(id);
         User operator = userRepository.findByUsername(operatorUsername)
                 .orElseThrow(() -> new IllegalArgumentException("Operator not found"));
@@ -180,6 +193,9 @@ public class ActivityService {
         }
         if (location != null) {
             activity.setLocation(location);
+        }
+        if (image != null) {
+            activity.setImage(image);
         }
 
         return toResponse(activityRepository.save(activity));

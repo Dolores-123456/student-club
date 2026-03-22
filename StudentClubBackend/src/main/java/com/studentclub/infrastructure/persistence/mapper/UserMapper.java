@@ -17,4 +17,6 @@ public interface UserMapper {
     boolean existsByUsername(String username);
 
     java.util.List<User> findAll(@Param("keyword") String keyword);
+
+    void updatePassword(@Param("id") Long id, @Param("password") String password);
 }

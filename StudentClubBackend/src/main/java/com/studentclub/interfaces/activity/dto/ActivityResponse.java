@@ -30,4 +30,15 @@ public class ActivityResponse {
 
     @JsonProperty("audit_status")
     private ActivityAuditStatus auditStatus;
+
+    private String image;
+
+    @JsonProperty("registered_count")
+    private Long registeredCount;
+
+    @JsonProperty("max_participants")
+    private Integer maxParticipants;
+
+    @JsonProperty("credit")
+    private Double credit;
 }

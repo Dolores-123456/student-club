@@ -7,6 +7,13 @@ const login = (data) => {
     data
   });
 };
+const resetPassword = (data) => {
+  return utils_request.request({
+    url: "/users/reset-password",
+    method: "POST",
+    data
+  });
+};
 const register = (data) => {
   return utils_request.request({
     url: "/users/register",
@@ -209,6 +216,7 @@ exports.register = register;
 exports.rejectActivity = rejectActivity;
 exports.rejectClubApplication = rejectClubApplication;
 exports.removeClubMember = removeClubMember;
+exports.resetPassword = resetPassword;
 exports.updateActivity = updateActivity;
 exports.updateClub = updateClub;
 //# sourceMappingURL=../../.sourcemap/mp-weixin/api/index.js.map

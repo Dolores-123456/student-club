@@ -29,11 +29,12 @@ public class ClubService {
     }
 
     @Transactional
-    public Club createClub(String name, String description, Long presidentId) {
+    public Club createClub(String name, String description, Long presidentId, String image) {
         if (clubRepository.existsByName(name)) {
             throw new IllegalArgumentException("Club name already exists");
         }
         Club club = new Club(name, description, presidentId);
+        club.setImage(image);
         Club savedClub = clubRepository.save(club);
 
         // Automatically add the president as a member
@@ -44,16 +45,26 @@ public class ClubService {
     }
 
     public Page<Club> getAllClubs(String keyword, String status, Long presidentId, Pageable pageable) {
-        return clubRepository.findAll(keyword, status, presidentId, pageable);
+        Page<Club> clubs = clubRepository.findAll(keyword, status, presidentId, pageable);
+        // 为每个社团设置成员数量
+        clubs.getContent().forEach(this::setMemberCount);
+        return clubs;
     }
 
     public Club getClubById(Long id) {
-        return clubRepository.findById(id)
+        Club club = clubRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Club not found"));
+        setMemberCount(club);
+        return club;
+    }
+
+    private void setMemberCount(Club club) {
+        Long memberCount = clubMemberRepository.countByClubId(club.getId());
+        club.setMemberCount(memberCount);
     }
 
     @Transactional
-    public Club updateClub(Long id, String name, String description, Long presidentId) {
+    public Club updateClub(Long id, String name, String description, Long presidentId, String image) {
         Club club = getClubById(id);
         validateClubActive(club);
 
@@ -80,6 +91,10 @@ public class ClubService {
                 ClubMember member = new ClubMember(id, presidentId);
                 clubMemberRepository.save(member);
             }
+        }
+
+        if (image != null) {
+            club.setImage(image);
         }
 
         return clubRepository.save(club);

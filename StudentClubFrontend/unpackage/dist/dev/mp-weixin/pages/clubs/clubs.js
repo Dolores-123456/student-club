@@ -1,6 +1,7 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
 const api_index = require("../../api/index.js");
+const utils_imageLibrary = require("../../utils/imageLibrary.js");
 const _sfc_main = {
   data() {
     return {
@@ -50,7 +51,7 @@ const _sfc_main = {
           params.status = "ACTIVE";
         }
         const res = await api_index.getClubList(params);
-        common_vendor.index.__f__("log", "at pages/clubs/clubs.vue:111", "社团列表响应:", res);
+        common_vendor.index.__f__("log", "at pages/clubs/clubs.vue:123", "社团列表响应:", res);
         if (res.success === true) {
           if (this.page === 0) {
             this.clubList = res.data.content || [];
@@ -60,7 +61,7 @@ const _sfc_main = {
           this.hasMore = !res.data.last;
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/clubs/clubs.vue:123", "加载社团列表失败", error);
+        common_vendor.index.__f__("error", "at pages/clubs/clubs.vue:135", "加载社团列表失败", error);
       } finally {
         this.loading = false;
         common_vendor.index.stopPullDownRefresh();
@@ -136,6 +137,9 @@ const _sfc_main = {
         "INACTIVE": "inactive"
       };
       return classMap[status] || "";
+    },
+    getDefaultClubImage(name) {
+      return utils_imageLibrary.getStableImage(name, "club");
     }
   }
 };
@@ -162,14 +166,17 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     g: common_vendor.f($data.clubList, (club, k0, i0) => {
       return {
-        a: common_vendor.t(club.name),
-        b: common_vendor.t(club.description),
-        c: "6ad3ed8e-1-" + i0,
-        d: common_vendor.t($options.formatDate(club.create_time)),
-        e: common_vendor.t($options.getStatusText(club.status)),
-        f: common_vendor.n($options.getStatusClass(club.status)),
-        g: club.id,
-        h: common_vendor.o(($event) => $options.goToDetail(club.id), club.id)
+        a: club.image || $options.getDefaultClubImage(club.name),
+        b: common_vendor.t($options.getStatusText(club.status)),
+        c: common_vendor.n($options.getStatusClass(club.status)),
+        d: common_vendor.t(club.name),
+        e: common_vendor.t(club.description),
+        f: "6ad3ed8e-1-" + i0,
+        g: common_vendor.t($options.formatDate(club.create_time)),
+        h: "6ad3ed8e-2-" + i0,
+        i: common_vendor.t(club.member_count || 0),
+        j: club.id,
+        k: common_vendor.o(($event) => $options.goToDetail(club.id), club.id)
       };
     }),
     h: common_vendor.p({
@@ -177,27 +184,32 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       size: "14",
       color: "#999"
     }),
-    i: $data.clubList.length === 0 && !$data.loading
+    i: common_vendor.p({
+      type: "person",
+      size: "14",
+      color: "#999"
+    }),
+    j: $data.clubList.length === 0 && !$data.loading
   }, $data.clubList.length === 0 && !$data.loading ? {} : {}, {
-    j: $data.loading
+    k: $data.loading
   }, $data.loading ? {} : {}, {
-    k: $data.isAdmin
+    l: $data.isAdmin
   }, $data.isAdmin ? {
-    l: common_vendor.p({
+    m: common_vendor.p({
       type: "plusempty",
       size: "50",
       color: "#fff"
     }),
-    m: common_vendor.o((...args) => $options.goToCreate && $options.goToCreate(...args))
+    n: common_vendor.o((...args) => $options.goToCreate && $options.goToCreate(...args))
   } : {}, {
-    n: $data.page > 0
+    o: $data.page > 0
   }, $data.page > 0 ? {
-    o: common_vendor.p({
+    p: common_vendor.p({
       type: "top",
       size: "50",
       color: "#667eea"
     }),
-    p: common_vendor.o((...args) => $options.backToTop && $options.backToTop(...args))
+    q: common_vendor.o((...args) => $options.backToTop && $options.backToTop(...args))
   } : {});
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-6ad3ed8e"]]);

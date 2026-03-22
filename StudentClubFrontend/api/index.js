@@ -8,11 +8,27 @@ export const login = (data) => {
   })
 }
 
+export const resetPassword = (data) => {
+  return request({
+    url: '/users/reset-password',
+    method: 'POST',
+    data
+  })
+}
+
 export const register = (data) => {
   return request({
     url: '/users/register',
     method: 'POST',
     data
+  })
+}
+
+export const uploadImage = (filePath) => {
+  return request({
+    url: '/upload/image',
+    method: 'POST',
+    filePath
   })
 }
 

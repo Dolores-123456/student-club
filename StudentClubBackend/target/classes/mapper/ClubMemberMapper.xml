@@ -30,4 +30,10 @@
         DELETE FROM club_members 
         WHERE club_id = #{clubId} AND user_id = #{userId}
     </delete>
+
+    <select id="countByClubId" resultType="java.lang.Long">
+        SELECT COUNT(*) 
+        FROM club_members 
+        WHERE club_id = #{clubId}
+    </select>
 </mapper>

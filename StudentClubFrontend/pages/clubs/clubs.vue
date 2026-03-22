@@ -13,20 +13,31 @@
     
     <view class="club-list">
       <view class="club-item" v-for="club in clubList" :key="club.id" @click="goToDetail(club.id)">
-        <view class="club-info">
-          <text class="club-name">{{ club.name }}</text>
+        <view class="club-image">
+          <image 
+            :src="club.image || getDefaultClubImage(club.name)" 
+            mode="aspectFill" 
+            class="club-img"
+            lazy-load
+          ></image>
+        </view>
+        <view class="club-content">
+          <view class="club-header">
+            <text class="club-name">{{ club.name }}</text>
+            <text class="club-status" :class="getStatusClass(club.status)">{{ getStatusText(club.status) }}</text>
+          </view>
           <text class="club-desc">{{ club.description }}</text>
           <view class="club-meta">
             <view class="meta-item">
               <uni-icons type="calendar" size="14" color="#999"></uni-icons>
-              <text>{{ formatDate(club.create_time) }}</text>
+              <text>创建于 {{ formatDate(club.create_time) }}</text>
             </view>
             <view class="meta-item">
-              <text class="status-tag" :class="getStatusClass(club.status)">{{ getStatusText(club.status) }}</text>
+              <uni-icons type="person" size="14" color="#999"></uni-icons>
+              <text>{{ club.member_count || 0 }}成员</text>
             </view>
           </view>
         </view>
-        <text class="club-arrow">›</text>
       </view>
       
       <view class="empty" v-if="clubList.length === 0 && !loading">
@@ -50,6 +61,7 @@
 
 <script>
 import { getClubList } from '@/api/index.js'
+import { getStableImage } from '@/utils/imageLibrary.js'
 
 export default {
   data() {
@@ -67,6 +79,13 @@ export default {
   
   onLoad() {
     this.checkAdmin()
+    this.loadClubList()
+  },
+  
+  onShow() {
+    this.page = 0
+    this.hasMore = true
+    this.clubList = []
     this.loadClubList()
   },
   
@@ -206,6 +225,10 @@ export default {
         'INACTIVE': 'inactive'
       }
       return classMap[status] || ''
+    },
+    
+    getDefaultClubImage(name) {
+      return getStableImage(name, 'club')
     }
   }
 }
@@ -228,60 +251,105 @@ export default {
 
 .club-item {
   background: #fff;
-  border-radius: 16rpx;
-  padding: 30rpx;
-  margin-bottom: 20rpx;
+  border-radius: 24rpx;
+  margin-bottom: 24rpx;
+  overflow: hidden;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s, box-shadow 0.3s;
   display: flex;
-  align-items: center;
-  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+  flex-direction: row;
 }
 
-.club-info {
+.club-item:active {
+  transform: scale(0.98);
+}
+
+.club-image {
+  flex-shrink: 0;
+  width: 320rpx;
+  height: 240rpx;
+  overflow: hidden;
+}
+
+.club-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.club-content {
   flex: 1;
+  padding: 24rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .club-name {
   display: block;
-  font-size: 32rpx;
+  font-size: 34rpx;
   font-weight: bold;
   color: #333;
-  margin-bottom: 10rpx;
+  margin-bottom: 15rpx;
+  line-height: 1.4;
 }
 
-.club-desc {
-  display: block;
-  font-size: 28rpx;
-  color: #666;
+.club-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: 15rpx;
+}
+
+.club-header .club-name {
+  flex: 1;
+  margin-bottom: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.club-status {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  margin-left: 16rpx;
+}
+
+.club-status.active {
+  background: #e8f5e9;
+  color: #4caf50;
+}
+
+.club-status.disbanded {
+  background: #ffebee;
+  color: #f44336;
+}
+
+.club-status.inactive {
+  background: #fff3e0;
+  color: #ff9800;
+}
+
+.club-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 28rpx;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 20rpx;
+}
+
 .club-meta {
   display: flex;
-  gap: 20rpx;
-}
-
-.status-tag {
-  padding: 4rpx 16rpx;
-  border-radius: 12rpx;
-  font-size: 22rpx;
-}
-
-.status-tag.active {
-  background: #f6ffed;
-  color: #52c41a;
-}
-
-.status-tag.disbanded {
-  background: #fff1f0;
-  color: #ff4d4f;
-}
-
-.status-tag.inactive {
-  background: #f5f5f5;
-  color: #999;
+  flex-direction: column;
+  gap: 10rpx;
+  padding-top: 15rpx;
+  border-top: 1rpx solid #f0f0f0;
 }
 
 .meta-item {
@@ -290,12 +358,6 @@ export default {
   gap: 8rpx;
   font-size: 24rpx;
   color: #999;
-}
-
-.club-arrow {
-  font-size: 48rpx;
-  color: #999;
-  margin-left: 20rpx;
 }
 
 .empty, .loading {

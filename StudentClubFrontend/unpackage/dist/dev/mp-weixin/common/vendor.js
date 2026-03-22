@@ -7293,9 +7293,9 @@ function isConsoleWritable() {
   return isWritable;
 }
 function initRuntimeSocketService() {
-  const hosts = "172.20.10.10,127.0.0.1";
+  const hosts = "172.20.10.2,127.0.0.1";
   const port = "8090";
-  const id = "mp-weixin_4feGGC";
+  const id = "mp-weixin_eBFKZr";
   const lazy = typeof swan !== "undefined";
   let restoreError = lazy ? () => {
   } : initOnError();
@@ -8330,6 +8330,12 @@ const pages = [
     path: "pages/activity-statistics/activity-statistics",
     style: {
       navigationBarTitleText: "活动统计分析"
+    }
+  },
+  {
+    path: "pages/image-library/image-library",
+    style: {
+      navigationBarTitleText: "图片库"
     }
   }
 ];
@@ -11218,7 +11224,7 @@ let er = new class {
 })();
 var tr = er;
 var define_process_env_UNI_STATISTICS_CONFIG_default = { version: "2", enable: true };
-var define_process_env_UNI_STAT_TITLE_JSON_default = { "pages/login/login": "登录", "pages/clubs/clubs": "社团", "pages/activities/activities": "活动", "pages/profile/profile": "我的", "pages/index/index": "首页", "pages/register/register": "注册", "pages/club-detail/club-detail": "社团详情", "pages/club-create/club-create": "创建社团", "pages/club-edit/club-edit": "编辑社团", "pages/activity-detail/activity-detail": "活动详情", "pages/activity-create/activity-create": "发布活动", "pages/activity-edit/activity-edit": "编辑活动", "pages/club-statistics/club-statistics": "社团统计分析", "pages/activity-statistics/activity-statistics": "活动统计分析" };
+var define_process_env_UNI_STAT_TITLE_JSON_default = { "pages/login/login": "登录", "pages/clubs/clubs": "社团", "pages/activities/activities": "活动", "pages/profile/profile": "我的", "pages/index/index": "首页", "pages/register/register": "注册", "pages/club-detail/club-detail": "社团详情", "pages/club-create/club-create": "创建社团", "pages/club-edit/club-edit": "编辑社团", "pages/activity-detail/activity-detail": "活动详情", "pages/activity-create/activity-create": "发布活动", "pages/activity-edit/activity-edit": "编辑活动", "pages/club-statistics/club-statistics": "社团统计分析", "pages/activity-statistics/activity-statistics": "活动统计分析", "pages/image-library/image-library": "图片库" };
 var define_process_env_UNI_STAT_UNI_CLOUD_default = {};
 const sys = index.getSystemInfoSync();
 const STAT_VERSION = "4.87";

@@ -57,13 +57,34 @@
         ></uni-data-select>
       </view>
       
+      <view class="form-item">
+        <text class="label">活动图片</text>
+        <view class="image-picker">
+          <view class="image-preview" v-if="formData.image" @click="chooseImage">
+            <image :src="formData.image" mode="aspectFill" class="preview-image"></image>
+            <view class="image-mask">
+              <text class="change-text">更换图片</text>
+            </view>
+          </view>
+          <view class="image-placeholder" v-else @click="chooseImage">
+            <uni-icons type="camera" size="40" color="#999"></uni-icons>
+            <text class="placeholder-text">从本地选择图片</text>
+            <text class="placeholder-tip">或使用下方按钮</text>
+          </view>
+        </view>
+        <view class="image-actions">
+          <button class="action-btn-small" @click.stop="randomImage">🎲 随机图片</button>
+        </view>
+      </view>
+      
       <button class="submit-btn" @click="handleSubmit" :loading="loading">发布活动</button>
     </view>
   </view>
 </template>
 
 <script>
-import { createActivity, getClubList } from '@/api/index.js'
+import { getClubList } from '@/api/index.js'
+import { getImageByKeyword, getRandomImage } from '@/utils/imageLibrary.js'
 
 export default {
   data() {
@@ -74,14 +95,16 @@ export default {
         club_id: '',
         start_time: '',
         location: '',
-        audit_status: 'NOT_REQUIRED'
+        audit_status: 'NOT_REQUIRED',
+        image: ''
       },
       clubOptions: [],
       auditStatusOptions: [
         { value: 'NOT_REQUIRED', text: '无需审核' },
         { value: 'REQUIRED', text: '需要审核' }
       ],
-      loading: false
+      loading: false,
+      isLocalImage: false
     }
   },
   
@@ -92,6 +115,15 @@ export default {
     this.loadClubList()
   },
   
+  onImageSelected(url) {
+    this.formData.image = url
+    this.isLocalImage = false
+    uni.showToast({
+      title: '已选择图片',
+      icon: 'success'
+    })
+  },
+  
   methods: {
     async loadClubList() {
       try {
@@ -100,6 +132,7 @@ export default {
         
         const res = await getClubList({
           president_id: userInfo.id,
+          status: 'ACTIVE',
           page: 0,
           size: 100
         })
@@ -165,14 +198,29 @@ export default {
         return
       }
       
-      const submitData = {
-        ...this.formData,
-        start_time: new Date(this.formData.start_time).getTime()
-      }
-      
       this.loading = true
+      
       try {
-        const res = await createActivity(submitData)
+        let imageUrl = this.formData.image
+        
+        if (!imageUrl) {
+          imageUrl = getImageByKeyword(this.formData.title)
+        }
+        
+        if (this.isLocalImage && imageUrl) {
+          uni.showLoading({
+            title: '上传图片中...'
+          })
+          const uploadedUrl = await this.uploadLocalImage(imageUrl)
+          uni.hideLoading()
+          if (uploadedUrl) {
+            imageUrl = uploadedUrl
+          } else {
+            throw new Error('图片上传失败')
+          }
+        }
+        
+        const res = await this.createActivityWithImage(imageUrl)
         console.log('发布活动响应:', res)
         
         if (res.success === true) {
@@ -194,14 +242,109 @@ export default {
         }
       } catch (error) {
         console.error('发布活动失败', error)
-        const errorMessage = error?.message || error?.data?.message || '发布失败，请重试'
         uni.showToast({
-          title: errorMessage,
+          title: error.message || '发布失败，请重试',
           icon: 'none'
         })
       } finally {
         this.loading = false
       }
+    },
+    
+    chooseImage() {
+      uni.chooseImage({
+        count: 1,
+        sizeType: ['compressed'],
+        sourceType: ['album', 'camera'],
+        success: (res) => {
+          this.formData.image = res.tempFilePaths[0]
+          this.isLocalImage = true
+        }
+      })
+    },
+    
+    randomImage() {
+      this.formData.image = getRandomImage('activity')
+      this.isLocalImage = false
+      uni.showToast({
+        title: '已随机选择图片',
+        icon: 'success'
+      })
+    },
+    
+    uploadLocalImage(filePath) {
+      return new Promise((resolve, reject) => {
+        const token = uni.getStorageSync('token')
+        const fullUrl = 'http://localhost:8080/api/upload/image'
+        
+        uni.uploadFile({
+          url: fullUrl,
+          filePath: filePath,
+          name: 'file',
+          header: {
+            'Authorization': token ? `Bearer ${token}` : ''
+          },
+          success: (res) => {
+            console.log('上传图片响应:', res)
+            try {
+              const data = JSON.parse(res.data)
+              if (data.success && data.data) {
+                resolve(data.data)
+              } else {
+                reject(new Error(data.message || '上传失败'))
+              }
+            } catch (e) {
+              reject(new Error('解析响应失败'))
+            }
+          },
+          fail: (err) => {
+            console.error('上传图片失败:', err)
+            reject(err)
+          }
+        })
+      })
+    },
+    
+    createActivityWithImage(imageUrl) {
+      return new Promise((resolve, reject) => {
+        const token = uni.getStorageSync('token')
+        const fullUrl = 'http://localhost:8080/api/activities'
+        
+        const formData = new FormData()
+        const requestBlob = new Blob([JSON.stringify({
+          title: this.formData.title,
+          content: this.formData.content,
+          club_id: this.formData.club_id,
+          start_time: new Date(this.formData.start_time).getTime(),
+          location: this.formData.location,
+          audit_status: this.formData.audit_status,
+          image: imageUrl
+        })], { type: 'application/json' })
+        formData.append('request', requestBlob)
+        
+        const xhr = new XMLHttpRequest()
+        xhr.open('POST', fullUrl)
+        xhr.setRequestHeader('Authorization', token ? `Bearer ${token}` : '')
+        
+        xhr.onload = function() {
+          if (xhr.status === 200) {
+            try {
+              const response = JSON.parse(xhr.responseText)
+              resolve(response)
+            } catch (e) {
+              reject(new Error('解析响应失败'))
+            }
+          } else {
+            reject(new Error('请求失败'))
+          }
+        }
+        
+        xhr.onerror = function() {
+          reject(new Error('网络错误'))
+        }
+        
+        xhr.send(formData)
+      })
     }
   }
 }
@@ -242,5 +385,92 @@ export default {
   border: none;
   border-radius: 44rpx;
   margin-top: 40rpx;
+}
+
+.image-picker {
+  margin-top: 20rpx;
+}
+
+.image-preview {
+  position: relative;
+  width: 100%;
+  height: 400rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+  border: 2rpx dashed #ddd;
+}
+
+.preview-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.image-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.image-preview:active .image-mask {
+  opacity: 1;
+}
+
+.change-text {
+  color: #fff;
+  font-size: 28rpx;
+}
+
+.image-placeholder {
+  width: 100%;
+  height: 400rpx;
+  border-radius: 16rpx;
+  border: 2rpx dashed #ddd;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #fafafa;
+}
+
+.placeholder-text {
+  margin-top: 20rpx;
+  font-size: 28rpx;
+  color: #999;
+}
+
+.placeholder-tip {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #bbb;
+}
+
+.image-actions {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 20rpx;
+}
+
+.action-btn-small {
+  flex: 1;
+  height: 72rpx;
+  line-height: 72rpx;
+  background: #f5f5f5;
+  color: #666;
+  font-size: 26rpx;
+  border: none;
+  border-radius: 36rpx;
+}
+
+.action-btn-small:active {
+  background: #e8e8e8;
 }
 </style>

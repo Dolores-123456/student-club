@@ -47,6 +47,21 @@ public class Activity {
     @Column(name = "audit_status", nullable = false)
     private ActivityAuditStatus auditStatus;
 
+    @Column(columnDefinition = "TEXT")
+    private String image;
+
+    @JsonProperty("registered_count")
+    @Transient
+    private Long registeredCount;
+
+    @JsonProperty("max_participants")
+    @Transient
+    private Integer maxParticipants;
+
+    @JsonProperty("credit")
+    @Transient
+    private Double credit;
+
     public Activity(Long clubId, String title, String content, LocalDateTime startTime, String location,
             ActivityAuditStatus auditStatus) {
         this.clubId = clubId;

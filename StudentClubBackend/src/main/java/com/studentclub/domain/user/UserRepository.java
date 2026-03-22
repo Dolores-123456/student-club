@@ -12,4 +12,6 @@ public interface UserRepository {
     boolean existsByUsername(String username);
 
     java.util.List<User> findAll(String keyword);
+
+    void updatePassword(Long id, String password);
 }

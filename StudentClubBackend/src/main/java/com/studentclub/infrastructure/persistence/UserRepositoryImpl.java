@@ -46,4 +46,9 @@ public class UserRepositoryImpl implements UserRepository {
     public java.util.List<User> findAll(String keyword) {
         return userMapper.findAll(keyword);
     }
+
+    @Override
+    public void updatePassword(Long id, String password) {
+        userMapper.updatePassword(id, password);
+    }
 }

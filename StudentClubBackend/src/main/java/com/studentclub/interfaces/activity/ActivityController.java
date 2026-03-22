@@ -17,6 +17,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.*;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/activities")
@@ -37,14 +42,27 @@ public class ActivityController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<Activity>> publishActivity(@RequestBody ActivityRequest request) {
+    public ResponseEntity<ApiResponse<Activity>> publishActivity(
+            @RequestPart(value = "request") ActivityRequest request,
+            @RequestPart(value = "image", required = false) MultipartFile imageFile) {
+        
+        String imageUrl = request.getImage();
+        if (imageFile != null && !imageFile.isEmpty()) {
+            try {
+                imageUrl = saveImage(imageFile);
+            } catch (IOException e) {
+                return ResponseEntity.internalServerError().body(ApiResponse.error("Failed to upload image: " + e.getMessage()));
+            }
+        }
+        
         Activity activity = activityService.publishActivity(
                 request.getClubId(),
                 request.getTitle(),
                 request.getContent(),
                 request.getStartTime(),
                 request.getLocation(),
-                request.getAuditStatus());
+                request.getAuditStatus(),
+                imageUrl);
         return ResponseEntity.ok(ApiResponse.success("Activity published successfully", activity));
     }
 
@@ -116,10 +134,21 @@ public class ActivityController {
     @PutMapping("/{id:[0-9]+}")
     public ResponseEntity<ApiResponse<ActivityResponse>> updateActivity(
             @PathVariable Long id,
-            @RequestBody ActivityRequest request) {
+            @RequestPart(value = "request") ActivityRequest request,
+            @RequestPart(value = "image", required = false) MultipartFile imageFile) {
+        
+        String imageUrl = request.getImage();
+        if (imageFile != null && !imageFile.isEmpty()) {
+            try {
+                imageUrl = saveImage(imageFile);
+            } catch (IOException e) {
+                return ResponseEntity.internalServerError().body(ApiResponse.error("Failed to upload image: " + e.getMessage()));
+            }
+        }
+        
         return ResponseEntity.ok(ApiResponse.success("Activity updated successfully",
                 activityService.updateActivity(id, request.getTitle(), request.getContent(), request.getStartTime(),
-                        request.getLocation(), request.getAuditStatus(), getCurrentUsername())));
+                        request.getLocation(), request.getAuditStatus(), getCurrentUsername(), imageUrl)));
     }
 
     @PostMapping("/{id:[0-9]+}/approve")
@@ -140,6 +169,26 @@ public class ActivityController {
     public ResponseEntity<ApiResponse<ActivityStatisticsResponse>> getActivityStatistics(@PathVariable Long id) {
         return ResponseEntity.ok(ApiResponse.success("Activity statistics retrieved successfully",
                 activityService.getActivityStatistics(id)));
+    }
+
+    private String saveImage(MultipartFile file) throws IOException {
+        String uploadDir = "uploads/images";
+        Path uploadPath = Paths.get(uploadDir);
+        if (!Files.exists(uploadPath)) {
+            Files.createDirectories(uploadPath);
+        }
+
+        String originalFilename = file.getOriginalFilename();
+        String extension = "";
+        if (originalFilename != null && originalFilename.contains(".")) {
+            extension = originalFilename.substring(originalFilename.lastIndexOf("."));
+        }
+        String filename = UUID.randomUUID().toString() + extension;
+
+        Path filePath = uploadPath.resolve(filename);
+        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+
+        return "/api/uploads/images/" + filename;
     }
 
 }
