@@ -36,4 +36,8 @@
         FROM club_members 
         WHERE club_id = #{clubId}
     </select>
+
+    <select id="findClubIdsByUserId" resultType="java.lang.Long">
+        SELECT club_id FROM club_members WHERE user_id = #{userId}
+    </select>
 </mapper>

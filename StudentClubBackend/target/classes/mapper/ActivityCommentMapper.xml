@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.studentclub.infrastructure.persistence.mapper.ActivityCommentMapper">
+    <insert id="insert" parameterType="com.studentclub.domain.activity.ActivityComment">
+        INSERT INTO activity_comments (activity_id, user_id, content, create_time)
+        VALUES (#{activityId}, #{userId}, #{content}, #{createTime})
+    </insert>
+    
+    <select id="selectByActivityId" resultType="com.studentclub.domain.activity.ActivityComment">
+        SELECT id, activity_id as activityId, user_id as userId, content, create_time as createTime
+        FROM activity_comments
+        WHERE activity_id = #{activityId}
+        ORDER BY create_time DESC
+    </select>
+    
+    <select id="countByActivityIdAndUserId" resultType="int">
+        SELECT COUNT(*)
+        FROM activity_comments
+        WHERE activity_id = #{activityId} AND user_id = #{userId}
+    </select>
+</mapper>

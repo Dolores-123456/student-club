@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "已加入的社团",
+  "usingComponents": {
+    "uni-icons": "../../uni_modules/uni-icons/components/uni-icons/uni-icons"
+  }
+}

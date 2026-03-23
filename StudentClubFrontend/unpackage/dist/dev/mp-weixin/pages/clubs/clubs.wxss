@@ -17,14 +17,16 @@
   overflow: hidden;
   box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
   transition: transform 0.3s, box-shadow 0.3s;
+  display: flex;
+  flex-direction: row;
 }
 .club-item.data-v-6ad3ed8e:active {
   transform: scale(0.98);
 }
 .club-image.data-v-6ad3ed8e {
-  position: relative;
-  width: 100%;
-  height: 320rpx;
+  flex-shrink: 0;
+  width: 320rpx;
+  height: 240rpx;
   overflow: hidden;
 }
 .club-img.data-v-6ad3ed8e {
@@ -32,37 +34,12 @@
   height: 100%;
   display: block;
 }
-.club-overlay.data-v-6ad3ed8e {
-  position: absolute;
-  top: 20rpx;
-  right: 20rpx;
-  z-index: 10;
-}
-.club-status-tag.data-v-6ad3ed8e {
-  display: inline-block;
-  padding: 8rpx 24rpx;
-  border-radius: 24rpx;
-  font-size: 24rpx;
-  font-weight: bold;
-  background: rgba(255, 255, 255, 0.95);
-  -webkit-backdrop-filter: blur(10rpx);
-          backdrop-filter: blur(10rpx);
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
-}
-.club-status-tag.active.data-v-6ad3ed8e {
-  background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%);
-  color: #fff;
-}
-.club-status-tag.disbanded.data-v-6ad3ed8e {
-  background: linear-gradient(135deg, #ff4d4f 0%, #ff7875 100%);
-  color: #fff;
-}
-.club-status-tag.inactive.data-v-6ad3ed8e {
-  background: linear-gradient(135deg, #d9d9d9 0%, #bfbfbf 100%);
-  color: #fff;
-}
 .club-content.data-v-6ad3ed8e {
-  padding: 30rpx;
+  flex: 1;
+  padding: 24rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 .club-name.data-v-6ad3ed8e {
   display: block;
@@ -71,6 +48,38 @@
   color: #333;
   margin-bottom: 15rpx;
   line-height: 1.4;
+}
+.club-header.data-v-6ad3ed8e {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15rpx;
+}
+.club-header .club-name.data-v-6ad3ed8e {
+  flex: 1;
+  margin-bottom: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.club-status.data-v-6ad3ed8e {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  margin-left: 16rpx;
+}
+.club-status.active.data-v-6ad3ed8e {
+  background: #e8f5e9;
+  color: #4caf50;
+}
+.club-status.disbanded.data-v-6ad3ed8e {
+  background: #ffebee;
+  color: #f44336;
+}
+.club-status.inactive.data-v-6ad3ed8e {
+  background: #fff3e0;
+  color: #ff9800;
 }
 .club-desc.data-v-6ad3ed8e {
   display: -webkit-box;

@@ -1,6 +1,7 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
 const api_index = require("../../api/index.js");
+const common_assets = require("../../common/assets.js");
 const _sfc_main = {
   data() {
     return {
@@ -20,7 +21,7 @@ const _sfc_main = {
     checkLoginStatus() {
       const token = common_vendor.index.getStorageSync("token");
       const userInfo = common_vendor.index.getStorageSync("userInfo");
-      common_vendor.index.__f__("log", "at pages/profile/profile.vue:82", "检查登录状态:", {
+      common_vendor.index.__f__("log", "at pages/profile/profile.vue:98", "检查登录状态:", {
         hasToken: !!token,
         hasUserInfo: !!userInfo,
         userInfo
@@ -46,7 +47,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/profile/profile.vue:110", "获取用户信息失败", error);
+        common_vendor.index.__f__("error", "at pages/profile/profile.vue:126", "获取用户信息失败", error);
       }
     },
     goToLogin() {
@@ -67,6 +68,16 @@ const _sfc_main = {
     goToActivityStatistics() {
       common_vendor.index.navigateTo({
         url: "/pages/activity-statistics/activity-statistics"
+      });
+    },
+    goToMyActivities() {
+      common_vendor.index.navigateTo({
+        url: "/pages/profile/my-activities"
+      });
+    },
+    goToMyClubs() {
+      common_vendor.index.navigateTo({
+        url: "/pages/profile/my-clubs"
       });
     },
     logout() {
@@ -104,57 +115,81 @@ if (!Math) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: common_vendor.t($data.userInfo.nickname ? $data.userInfo.nickname.charAt(0) : "U"),
-    b: common_vendor.t($data.userInfo.username || "未登录"),
-    c: common_vendor.t($data.userInfo.role || ""),
-    d: !$data.isLogin
+    a: common_assets._imports_0,
+    b: common_vendor.t($data.userInfo.nickname ? $data.userInfo.nickname.charAt(0) : "U"),
+    c: common_vendor.t($data.userInfo.username || "未登录"),
+    d: common_vendor.t($data.userInfo.role || ""),
+    e: !$data.isLogin
   }, !$data.isLogin ? {
-    e: common_vendor.p({
+    f: common_vendor.p({
       type: "person",
-      size: "20",
-      color: "#666"
+      size: "24",
+      color: "#ffb347"
     }),
-    f: common_vendor.o((...args) => $options.goToLogin && $options.goToLogin(...args))
+    g: common_vendor.o((...args) => $options.goToLogin && $options.goToLogin(...args))
   } : {}, {
-    g: !$data.isLogin
+    h: !$data.isLogin
   }, !$data.isLogin ? {
-    h: common_vendor.p({
+    i: common_vendor.p({
       type: "compose",
-      size: "20",
-      color: "#666"
+      size: "24",
+      color: "#ffb347"
     }),
-    i: common_vendor.o((...args) => $options.goToRegister && $options.goToRegister(...args))
+    j: common_vendor.o((...args) => $options.goToRegister && $options.goToRegister(...args))
   } : {}, {
-    j: $data.isLogin && $options.isAdmin
+    k: $data.isLogin && $options.isAdmin
   }, $data.isLogin && $options.isAdmin ? {
-    k: common_vendor.p({
+    l: common_vendor.p({
       type: "bars",
-      size: "20",
-      color: "#666"
+      size: "24",
+      color: "#ffb347"
     }),
-    l: common_vendor.o((...args) => $options.goToClubStatistics && $options.goToClubStatistics(...args))
+    m: common_vendor.o((...args) => $options.goToClubStatistics && $options.goToClubStatistics(...args))
   } : {}, {
-    m: $data.isLogin && $options.isAdmin
+    n: $data.isLogin && $options.isAdmin
   }, $data.isLogin && $options.isAdmin ? {
-    n: common_vendor.p({
+    o: common_vendor.p({
       type: "flag",
-      size: "20",
-      color: "#666"
+      size: "24",
+      color: "#ffb347"
     }),
-    o: common_vendor.o((...args) => $options.goToActivityStatistics && $options.goToActivityStatistics(...args))
+    p: common_vendor.o((...args) => $options.goToActivityStatistics && $options.goToActivityStatistics(...args))
   } : {}, {
-    p: $data.isLogin
+    q: $data.isLogin && !$options.isAdmin
+  }, $data.isLogin && !$options.isAdmin ? {
+    r: common_vendor.p({
+      type: "calendar",
+      size: "24",
+      color: "#ffb347"
+    }),
+    s: common_vendor.o((...args) => $options.goToMyActivities && $options.goToMyActivities(...args))
+  } : {}, {
+    t: $data.isLogin && !$options.isAdmin
+  }, $data.isLogin && !$options.isAdmin ? {
+    v: common_vendor.p({
+      type: "home",
+      size: "24",
+      color: "#ffb347"
+    }),
+    w: common_vendor.o((...args) => $options.goToMyClubs && $options.goToMyClubs(...args))
+  } : {}, {
+    x: $data.isLogin
   }, $data.isLogin ? {
-    q: common_vendor.p({
+    y: common_vendor.p({
       type: "refresh",
-      size: "20",
-      color: "#666"
+      size: "24",
+      color: "#ffb347"
     }),
-    r: common_vendor.o((...args) => $options.refreshUserInfo && $options.refreshUserInfo(...args))
+    z: common_vendor.o((...args) => $options.refreshUserInfo && $options.refreshUserInfo(...args))
   } : {}, {
-    s: $data.isLogin
+    A: $data.isLogin
   }, $data.isLogin ? {
-    t: common_vendor.o((...args) => $options.logout && $options.logout(...args))
+    B: common_vendor.p({
+      type: "close",
+      size: "24",
+      color: "#ff6b6b"
+    }),
+    C: common_vendor.o((...args) => $options.logout && $options.logout(...args))
   } : {});
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-dd383ca2"]]);

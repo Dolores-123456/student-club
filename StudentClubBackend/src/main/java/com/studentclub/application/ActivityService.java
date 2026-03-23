@@ -6,6 +6,7 @@ import com.studentclub.domain.club.ClubRepository;
 import com.studentclub.domain.user.User;
 import com.studentclub.domain.user.UserRepository;
 import com.studentclub.domain.user.UserRole;
+import com.studentclub.interfaces.activity.dto.ActivityCommentResponse;
 import com.studentclub.interfaces.activity.dto.ActivityParticipantResponse;
 import com.studentclub.interfaces.activity.dto.ActivityResponse;
 import com.studentclub.interfaces.activity.dto.ActivityStatisticsResponse;
@@ -30,6 +31,7 @@ public class ActivityService {
 
     private final ActivityRepository activityRepository;
     private final ActivityParticipantRepository participantRepository;
+    private final ActivityCommentRepository commentRepository;
     private final UserRepository userRepository;
     private final ClubRepository clubRepository;
 
@@ -253,5 +255,69 @@ public class ActivityService {
         long active = activityRepository.countByStatusActive();
         long ended = activityRepository.countByStatusEnded();
         return new ActivityStatisticsGlobalResponse(total, active, ended);
+    }
+
+    @Transactional
+    public void addComment(Long activityId, String username, String content) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        Long userId = user.getId();
+
+        if (!activityRepository.existsById(activityId)) {
+            throw new IllegalArgumentException("Activity not found");
+        }
+
+        if (!participantRepository.existsByActivityIdAndUserId(activityId, userId)) {
+            throw new IllegalArgumentException("Only participants can comment");
+        }
+
+        ActivityComment comment = new ActivityComment();
+        comment.setActivityId(activityId);
+        comment.setUserId(userId);
+        comment.setContent(content);
+        comment.setCreateTime(LocalDateTime.now());
+        commentRepository.save(comment);
+    }
+
+    public List<ActivityCommentResponse> getComments(Long activityId) {
+        if (!activityRepository.existsById(activityId)) {
+            throw new IllegalArgumentException("Activity not found");
+        }
+
+        List<ActivityComment> comments = commentRepository.findByActivityId(activityId);
+        return comments.stream()
+                .map(comment -> {
+                    User user = userRepository.findById(comment.getUserId())
+                            .orElse(null);
+                    String username = user != null ? user.getUsername() : "Unknown";
+
+                    return new ActivityCommentResponse(
+                            comment.getId(),
+                            comment.getActivityId(),
+                            comment.getUserId(),
+                            username,
+                            comment.getContent(),
+                            comment.getCreateTime()
+                    );
+                })
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    public boolean canComment(Long activityId, String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        Long userId = user.getId();
+
+        if (!activityRepository.existsById(activityId)) {
+            return false;
+        }
+
+        return participantRepository.existsByActivityIdAndUserId(activityId, userId);
+    }
+
+    public List<ActivityResponse> getUserActivities(Long userId) {
+        List<Long> activityIds = participantRepository.findActivityIdsByUserId(userId);
+        List<Activity> activities = activityRepository.findByIdIn(activityIds);
+        return activities.stream().map(this::toResponse).collect(Collectors.toList());
     }
 }

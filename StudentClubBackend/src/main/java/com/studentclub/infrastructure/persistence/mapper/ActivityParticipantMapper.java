@@ -21,4 +21,6 @@ public interface ActivityParticipantMapper {
     int countSignups(@Param("activityId") Long activityId);
 
     int countCheckins(@Param("activityId") Long activityId);
+
+    List<Long> findActivityIdsByUserId(@Param("userId") Long userId);
 }

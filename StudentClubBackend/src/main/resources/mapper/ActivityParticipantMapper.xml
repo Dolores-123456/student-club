@@ -41,4 +41,8 @@
         SELECT COUNT(*) FROM activity_participants 
         WHERE activity_id = #{activityId} AND checkin_time IS NOT NULL
     </select>
+
+    <select id="findActivityIdsByUserId" resultType="java.lang.Long">
+        SELECT activity_id FROM activity_participants WHERE user_id = #{userId}
+    </select>
 </mapper>

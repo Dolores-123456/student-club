@@ -54,4 +54,9 @@ public class ActivityParticipantRepositoryImpl implements ActivityParticipantRep
     public long countByActivityIdAndCheckinTimeIsNotNull(Long activityId) {
         return participantMapper.countCheckins(activityId);
     }
+
+    @Override
+    public java.util.List<Long> findActivityIdsByUserId(Long userId) {
+        return participantMapper.findActivityIdsByUserId(userId);
+    }
 }

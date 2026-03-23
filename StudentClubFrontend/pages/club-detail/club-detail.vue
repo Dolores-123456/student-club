@@ -573,12 +573,12 @@ export default {
 <style scoped>
 .container {
   min-height: 100vh;
-  background: #f5f5f5;
+  background: rgba(255, 240, 220, 0.6);
   padding-bottom: 120rpx;
 }
 
 .club-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ffb347, #ffcc80);
   padding: 60rpx 40rpx;
   color: #fff;
 }
@@ -644,7 +644,7 @@ export default {
 }
 
 .tab-item.active {
-  color: #667eea;
+  color: #ffb347;
   font-weight: bold;
 }
 
@@ -656,7 +656,7 @@ export default {
   transform: translateX(-50%);
   width: 60rpx;
   height: 4rpx;
-  background: #667eea;
+  background: #ffb347;
   border-radius: 2rpx;
 }
 
@@ -988,7 +988,7 @@ export default {
 }
 
 .action-btn.apply {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ffb347, #ffcc80);
   color: #fff;
 }
 

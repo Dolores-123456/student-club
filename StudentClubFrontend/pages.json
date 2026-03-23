@@ -95,6 +95,18 @@
 			"style": {
 				"navigationBarTitleText": "图片库"
 			}
+		},
+		{
+			"path": "pages/profile/my-activities",
+			"style": {
+				"navigationBarTitleText": "已参加的活动"
+			}
+		},
+		{
+			"path": "pages/profile/my-clubs",
+			"style": {
+				"navigationBarTitleText": "已加入的社团"
+			}
 		}
 	],
 	"globalStyle": {

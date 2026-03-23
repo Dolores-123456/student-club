@@ -14,7 +14,9 @@
     "pages/activity-edit/activity-edit",
     "pages/club-statistics/club-statistics",
     "pages/activity-statistics/activity-statistics",
-    "pages/image-library/image-library"
+    "pages/image-library/image-library",
+    "pages/profile/my-activities",
+    "pages/profile/my-clubs"
   ],
   "window": {
     "navigationBarTextStyle": "black",

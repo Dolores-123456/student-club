@@ -107,7 +107,7 @@
         }
     },
     "mp-alipay" : {
-        "usingComponents" : true,
+        "usingComponents" : true
     },
     "mp-baidu" : {
         "usingComponents" : true,
@@ -118,10 +118,10 @@
         }
     },
     "mp-toutiao" : {
-        "usingComponents" : true,
+        "usingComponents" : true
     },
     "mp-jd" : {
-        "usingComponents" : true,
+        "usingComponents" : true
     },
     "h5" : {
         "template" : "template.h5.html",

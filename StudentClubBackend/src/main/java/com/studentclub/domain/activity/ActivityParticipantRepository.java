@@ -17,4 +17,6 @@ public interface ActivityParticipantRepository {
     long countByActivityId(Long activityId);
 
     long countByActivityIdAndCheckinTimeIsNotNull(Long activityId);
+
+    java.util.List<Long> findActivityIdsByUserId(Long userId);
 }

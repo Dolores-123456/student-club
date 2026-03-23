@@ -38,6 +38,13 @@
       >
         <text>统计分析</text>
       </view>
+      <view 
+        class="tab-item" 
+        :class="{ active: activeTab === 'comments' }"
+        @click="switchTab('comments')"
+      >
+        <text>评论</text>
+      </view>
     </view>
     
     <view class="tab-content">
@@ -91,6 +98,48 @@
           </view>
         </view>
       </view>
+      
+      <view class="comments-content" v-if="activeTab === 'comments'">
+        <view class="comment-list">
+          <view class="comment-item" v-for="comment in commentList" :key="comment.id">
+            <view class="comment-avatar">{{ comment.username.charAt(0) }}</view>
+            <view class="comment-info">
+              <view class="comment-header">
+                <text class="comment-username">{{ comment.username }}</text>
+                <text class="comment-time">{{ formatDateTime(comment.createTime || comment.create_time) }}</text>
+              </view>
+              <text class="comment-content">{{ comment.content }}</text>
+            </view>
+          </view>
+          
+          <view class="empty" v-if="commentList.length === 0 && !loading">
+            <text>暂无评论</text>
+          </view>
+        </view>
+        
+        <view class="comment-form-container">
+          <view class="comment-form" v-if="canComment">
+            <textarea 
+              v-model="commentContent" 
+              placeholder="写下你的评论..." 
+              class="comment-input"
+            ></textarea>
+            <button class="comment-btn" @click="submitComment" :disabled="!commentContent.trim()">
+              发布
+            </button>
+          </view>
+          <view class="comment-form" v-else>
+            <textarea 
+              placeholder="只有报名的用户可以评论" 
+              class="comment-input disabled"
+              disabled
+            ></textarea>
+            <button class="comment-btn disabled" disabled>
+              发布
+            </button>
+          </view>
+        </view>
+      </view>
     </view>
     
     <view class="bottom-actions" v-if="activityInfo.status !== 'ENDED'">
@@ -104,7 +153,7 @@
 </template>
 
 <script>
-import { getActivityDetail, getActivityParticipants, joinActivity, checkInActivity, archiveActivity, getClubDetail, getClubMembers, getActivityStatistics } from '@/api/index.js'
+import { getActivityDetail, getActivityParticipants, joinActivity, checkInActivity, archiveActivity, getClubDetail, getClubMembers, getActivityStatistics, getActivityComments, addActivityComment, checkCanComment } from '@/api/index.js'
 
 // #ifdef H5
 import uCharts from '@/static/js/u-charts.js'
@@ -133,7 +182,10 @@ export default {
       statisticsLoaded: false,
       cWidth: 0,
       cHeight: 0,
-      pixelRatio: 1
+      pixelRatio: 1,
+      commentList: [],
+      commentContent: '',
+      canComment: false
     }
   },
   
@@ -322,6 +374,68 @@ export default {
       this.activeTab = tab
       if (tab === 'statistics') {
         this.loadStatistics()
+      } else if (tab === 'comments') {
+        this.loadComments()
+        this.checkCanComment()
+      }
+    },
+    
+    async loadComments() {
+      try {
+        const res = await getActivityComments(this.activityId)
+        console.log('评论列表响应:', res)
+        
+        if (res.success === true) {
+          this.commentList = res.data
+        }
+      } catch (error) {
+        console.error('加载评论列表失败', error)
+      }
+    },
+    
+    async checkCanComment() {
+      try {
+        const res = await checkCanComment(this.activityId)
+        console.log('是否可以评论响应:', res)
+        
+        if (res.success === true) {
+          this.canComment = res.data.canComment
+        }
+      } catch (error) {
+        console.error('检查是否可以评论失败', error)
+        this.canComment = false
+      }
+    },
+    
+    async submitComment() {
+      if (!this.commentContent.trim()) {
+        return
+      }
+      
+      try {
+        const res = await addActivityComment(this.activityId, this.commentContent)
+        console.log('提交评论响应:', res)
+        
+        if (res.success === true) {
+          uni.showToast({
+            title: '评论成功',
+            icon: 'success'
+          })
+          this.commentContent = ''
+          this.loadComments()
+        } else {
+          uni.showToast({
+            title: res.message || '评论失败',
+            icon: 'none'
+          })
+        }
+      } catch (error) {
+        console.error('提交评论失败', error)
+        const errorMessage = error?.message || error?.data?.message || '评论失败，请重试'
+        uni.showToast({
+          title: errorMessage,
+          icon: 'none'
+        })
       }
     },
     
@@ -585,12 +699,12 @@ export default {
 <style scoped>
 .container {
   min-height: 100vh;
-  background: #f5f5f5;
+  background: rgba(255, 240, 220, 0.6);
   padding-bottom: 120rpx;
 }
 
 .activity-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ffb347, #ffcc80);
   padding: 60rpx 40rpx;
   color: #fff;
 }
@@ -793,7 +907,7 @@ export default {
 }
 
 .tab-item.active {
-  color: #667eea;
+  color: #ffb347;
   font-weight: bold;
 }
 
@@ -805,7 +919,7 @@ export default {
   transform: translateX(-50%);
   width: 60rpx;
   height: 4rpx;
-  background: #667eea;
+  background: #ffb347;
   border-radius: 2rpx;
 }
 
@@ -979,7 +1093,7 @@ export default {
 }
 
 .action-btn.join {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ffb347, #ffcc80);
   color: #fff;
 }
 
@@ -1001,5 +1115,130 @@ export default {
 .action-btn.join-club {
   background: #d9d9d9;
   color: #fff;
+}
+
+.comments-content {
+  padding: 20rpx;
+  position: relative;
+  min-height: 500rpx;
+  padding-bottom: 140rpx;
+}
+
+.comment-form-container {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-top: 1rpx solid #e8e8e8;
+  padding: 20rpx;
+  z-index: 10;
+}
+
+.comment-form {
+  display: flex;
+  align-items: stretch;
+  gap: 15rpx;
+  width: 100%;
+  max-width: 750rpx;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.comment-input {
+  flex: 1;
+  min-height: 80rpx;
+  max-height: 150rpx;
+  padding: 20rpx;
+  border: 1rpx solid #e8e8e8;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+  resize: none;
+  box-sizing: border-box;
+}
+
+.comment-input.disabled {
+  background: #f5f5f5;
+  color: #999;
+}
+
+.comment-btn {
+  min-height: 80rpx;
+  padding: 0 40rpx;
+  background: linear-gradient(135deg, #ffb347, #ffcc80);
+  color: #fff;
+  border: none;
+  border-radius: 40rpx;
+  font-size: 26rpx;
+  font-weight: bold;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.comment-btn.disabled {
+  background: #d9d9d9;
+  color: #fff;
+}
+
+.comment-btn:disabled {
+  opacity: 0.6;
+}
+
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.comment-item {
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  display: flex;
+  gap: 20rpx;
+}
+
+.comment-avatar {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.comment-info {
+  flex: 1;
+}
+
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10rpx;
+}
+
+.comment-username {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.comment-time {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.comment-content {
+  font-size: 26rpx;
+  color: #333;
+  line-height: 1.5;
 }
 </style>

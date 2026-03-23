@@ -1,3 +1,4 @@
+D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\config\DatabaseInitializer.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\club\dto\ApplyRequest.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\config\InfrastructureProperties.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\common\FileUploadController.java
@@ -7,16 +8,21 @@ D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\p
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\user\dto\ResetPasswordRequest.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\persistence\ApplicationRecordRepositoryImpl.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\domain\application\ApplicationRecord.java
+D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\domain\activity\ActivityComment.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\config\OpenApiConfig.java
+D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\persistence\mapper\ActivityCommentMapper.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\persistence\mapper\ClubMemberMapper.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\domain\activity\ActivityStatus.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\domain\user\UserRepository.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\persistence\ClubRepositoryImpl.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\persistence\mapper\ActivityMapper.java
+D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\domain\activity\ActivityCommentRepository.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\domain\club\ClubRepository.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\domain\application\ApplicationRecordRepository.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\RootController.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\domain\activity\ActivityAuditStatus.java
+D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\activity\dto\ActivityCommentRequest.java
+D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\persistence\ActivityCommentRepositoryImpl.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\domain\application\ApplicationStatus.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\user\dto\LoginResponse.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\domain\activity\ActivityParticipantRepository.java
@@ -25,6 +31,7 @@ D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\domain\club\Club
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\persistence\mapper\ApplicationRecordMapper.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\persistence\ActivityRepositoryImpl.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\activity\ActivityController.java
+D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\activity\dto\ActivityCommentResponse.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\user\dto\UserInfoResponse.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\interfaces\user\dto\UserLoginRequest.java
 D:\StudentClub\StudentClubBackend\src\main\java\com\studentclub\infrastructure\persistence\mapper\ActivityParticipantMapper.java

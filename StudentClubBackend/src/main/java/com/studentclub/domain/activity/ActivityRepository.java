@@ -20,4 +20,6 @@ public interface ActivityRepository {
     long countByStatusActive();
 
     long countByStatusEnded();
+
+    java.util.List<Activity> findByIdIn(java.util.List<Long> ids);
 }

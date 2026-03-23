@@ -196,4 +196,11 @@ public class ClubService {
         long disbanded = clubRepository.countByStatusDisbanded();
         return new ClubStatisticsResponse(total, active, disbanded);
     }
+
+    public java.util.List<Club> getUserClubs(Long userId) {
+        java.util.List<Long> clubIds = clubMemberRepository.findClubIdsByUserId(userId);
+        java.util.List<Club> clubs = clubRepository.findByIdIn(clubIds);
+        clubs.forEach(this::setMemberCount);
+        return clubs;
+    }
 }

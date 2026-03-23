@@ -22,7 +22,10 @@ const _sfc_main = {
       statisticsLoaded: false,
       cWidth: 0,
       cHeight: 0,
-      pixelRatio: 1
+      pixelRatio: 1,
+      commentList: [],
+      commentContent: "",
+      canComment: false
     };
   },
   computed: {
@@ -57,7 +60,7 @@ const _sfc_main = {
     },
     maxCount() {
       const result = Math.max(this.statistics.sign_up_count || 0, this.statistics.check_in_count || 0, 1);
-      common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:178", "maxCount计算:", { sign_up_count: this.statistics.sign_up_count, check_in_count: this.statistics.check_in_count, result });
+      common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:230", "maxCount计算:", { sign_up_count: this.statistics.sign_up_count, check_in_count: this.statistics.check_in_count, result });
       return result;
     },
     signupBarHeight() {
@@ -66,7 +69,7 @@ const _sfc_main = {
       const maxCount = this.maxCount;
       const percentage = this.statistics.sign_up_count / maxCount * 100;
       const height = Math.max(percentage, 20);
-      common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:187", "报名柱状图高度计算:", { count: this.statistics.sign_up_count, maxCount, percentage, height: `${height}%` });
+      common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:239", "报名柱状图高度计算:", { count: this.statistics.sign_up_count, maxCount, percentage, height: `${height}%` });
       return `${height}%`;
     },
     checkinBarHeight() {
@@ -75,7 +78,7 @@ const _sfc_main = {
       const maxCount = this.maxCount;
       const percentage = this.statistics.check_in_count / maxCount * 100;
       const height = Math.max(percentage, 20);
-      common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:196", "签到柱状图高度计算:", { count: this.statistics.check_in_count, maxCount, percentage, height: `${height}%` });
+      common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:248", "签到柱状图高度计算:", { count: this.statistics.check_in_count, maxCount, percentage, height: `${height}%` });
       return `${height}%`;
     }
   },
@@ -90,27 +93,27 @@ const _sfc_main = {
     async loadActivityDetail() {
       try {
         const res = await api_index.getActivityDetail(this.activityId);
-        common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:219", "活动详情响应:", res);
+        common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:271", "活动详情响应:", res);
         if (res.success === true) {
           this.activityInfo = res.data;
           this.loadClubDetail();
           this.checkParticipation();
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/activity-detail/activity-detail.vue:227", "加载活动详情失败", error);
+        common_vendor.index.__f__("error", "at pages/activity-detail/activity-detail.vue:279", "加载活动详情失败", error);
       }
     },
     async loadClubDetail() {
       try {
         const res = await api_index.getClubDetail(this.activityInfo.club_id);
-        common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:234", "社团详情响应:", res);
+        common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:286", "社团详情响应:", res);
         if (res.success === true) {
           this.clubInfo = res.data;
           this.checkClubPresident();
           this.loadClubMembers();
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/activity-detail/activity-detail.vue:242", "加载社团详情失败", error);
+        common_vendor.index.__f__("error", "at pages/activity-detail/activity-detail.vue:294", "加载社团详情失败", error);
       }
     },
     async loadClubMembers() {
@@ -119,12 +122,12 @@ const _sfc_main = {
           page: 0,
           size: 100
         });
-        common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:252", "社团成员响应:", res);
+        common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:304", "社团成员响应:", res);
         if (res.success === true) {
           this.clubMembers = res.data.content || [];
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/activity-detail/activity-detail.vue:258", "加载社团成员失败", error);
+        common_vendor.index.__f__("error", "at pages/activity-detail/activity-detail.vue:310", "加载社团成员失败", error);
       }
     },
     checkClubPresident() {
@@ -139,19 +142,19 @@ const _sfc_main = {
           page: 0,
           size: 100
         });
-        common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:275", "参与者列表响应:", res);
+        common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:327", "参与者列表响应:", res);
         if (res.success === true) {
           this.participantList = res.data.content || [];
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/activity-detail/activity-detail.vue:281", "加载参与者列表失败", error);
+        common_vendor.index.__f__("error", "at pages/activity-detail/activity-detail.vue:333", "加载参与者列表失败", error);
       }
     },
     async loadStatistics() {
       var _a;
       try {
         const res = await api_index.getActivityStatistics(this.activityId);
-        common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:288", "统计数据响应:", res);
+        common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:340", "统计数据响应:", res);
         if (res.success === true) {
           this.statistics = res.data || {
             sign_up_count: 0,
@@ -164,7 +167,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/activity-detail/activity-detail.vue:302", "加载统计数据失败", error);
+        common_vendor.index.__f__("error", "at pages/activity-detail/activity-detail.vue:354", "加载统计数据失败", error);
         const errorMessage = ((_a = error == null ? void 0 : error.data) == null ? void 0 : _a.message) || (error == null ? void 0 : error.message) || "加载统计数据失败";
         common_vendor.index.showToast({
           title: errorMessage,
@@ -185,13 +188,69 @@ const _sfc_main = {
       this.activeTab = tab;
       if (tab === "statistics") {
         this.loadStatistics();
+      } else if (tab === "comments") {
+        this.loadComments();
+        this.checkCanComment();
+      }
+    },
+    async loadComments() {
+      try {
+        const res = await api_index.getActivityComments(this.activityId);
+        common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:386", "评论列表响应:", res);
+        if (res.success === true) {
+          this.commentList = res.data;
+        }
+      } catch (error) {
+        common_vendor.index.__f__("error", "at pages/activity-detail/activity-detail.vue:392", "加载评论列表失败", error);
+      }
+    },
+    async checkCanComment() {
+      try {
+        const res = await api_index.checkCanComment(this.activityId);
+        common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:399", "是否可以评论响应:", res);
+        if (res.success === true) {
+          this.canComment = res.data.canComment;
+        }
+      } catch (error) {
+        common_vendor.index.__f__("error", "at pages/activity-detail/activity-detail.vue:405", "检查是否可以评论失败", error);
+        this.canComment = false;
+      }
+    },
+    async submitComment() {
+      var _a;
+      if (!this.commentContent.trim()) {
+        return;
+      }
+      try {
+        const res = await api_index.addActivityComment(this.activityId, this.commentContent);
+        common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:417", "提交评论响应:", res);
+        if (res.success === true) {
+          common_vendor.index.showToast({
+            title: "评论成功",
+            icon: "success"
+          });
+          this.commentContent = "";
+          this.loadComments();
+        } else {
+          common_vendor.index.showToast({
+            title: res.message || "评论失败",
+            icon: "none"
+          });
+        }
+      } catch (error) {
+        common_vendor.index.__f__("error", "at pages/activity-detail/activity-detail.vue:433", "提交评论失败", error);
+        const errorMessage = (error == null ? void 0 : error.message) || ((_a = error == null ? void 0 : error.data) == null ? void 0 : _a.message) || "评论失败，请重试";
+        common_vendor.index.showToast({
+          title: errorMessage,
+          icon: "none"
+        });
       }
     },
     async joinActivity() {
       var _a;
       try {
         const res = await api_index.joinActivity(this.activityId, common_vendor.index.getStorageSync("userInfo").id);
-        common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:331", "报名响应:", res);
+        common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:445", "报名响应:", res);
         if (res.success === true) {
           common_vendor.index.showToast({
             title: "报名成功",
@@ -205,7 +264,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/activity-detail/activity-detail.vue:346", "报名失败", error);
+        common_vendor.index.__f__("error", "at pages/activity-detail/activity-detail.vue:460", "报名失败", error);
         const errorMessage = (error == null ? void 0 : error.message) || ((_a = error == null ? void 0 : error.data) == null ? void 0 : _a.message) || "报名失败，请重试";
         common_vendor.index.showToast({
           title: errorMessage,
@@ -217,7 +276,7 @@ const _sfc_main = {
       var _a;
       try {
         const res = await api_index.checkInActivity(this.activityId, common_vendor.index.getStorageSync("userInfo").id);
-        common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:358", "签到响应:", res);
+        common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:472", "签到响应:", res);
         if (res.success === true) {
           common_vendor.index.showToast({
             title: "签到成功",
@@ -231,7 +290,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/activity-detail/activity-detail.vue:373", "签到失败", error);
+        common_vendor.index.__f__("error", "at pages/activity-detail/activity-detail.vue:487", "签到失败", error);
         const errorMessage = (error == null ? void 0 : error.message) || ((_a = error == null ? void 0 : error.data) == null ? void 0 : _a.message) || "签到失败，请重试";
         common_vendor.index.showToast({
           title: errorMessage,
@@ -258,7 +317,7 @@ const _sfc_main = {
           if (res.confirm) {
             try {
               const res2 = await api_index.archiveActivity(this.activityId);
-              common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:402", "归档响应:", res2);
+              common_vendor.index.__f__("log", "at pages/activity-detail/activity-detail.vue:516", "归档响应:", res2);
               if (res2.success === true) {
                 common_vendor.index.showToast({
                   title: "已归档",
@@ -274,7 +333,7 @@ const _sfc_main = {
                 });
               }
             } catch (error) {
-              common_vendor.index.__f__("error", "at pages/activity-detail/activity-detail.vue:419", "归档失败", error);
+              common_vendor.index.__f__("error", "at pages/activity-detail/activity-detail.vue:533", "归档失败", error);
               const errorMessage = (error == null ? void 0 : error.message) || ((_a = error == null ? void 0 : error.data) == null ? void 0 : _a.message) || "归档失败，请重试";
               common_vendor.index.showToast({
                 title: errorMessage,
@@ -472,9 +531,11 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     o: common_vendor.o(($event) => $options.switchTab("participants")),
     p: $data.activeTab === "statistics" ? 1 : "",
     q: common_vendor.o(($event) => $options.switchTab("statistics")),
-    r: $data.activeTab === "participants"
+    r: $data.activeTab === "comments" ? 1 : "",
+    s: common_vendor.o(($event) => $options.switchTab("comments")),
+    t: $data.activeTab === "participants"
   }, $data.activeTab === "participants" ? common_vendor.e({
-    s: common_vendor.f($data.participantList, (participant, k0, i0) => {
+    v: common_vendor.f($data.participantList, (participant, k0, i0) => {
       return {
         a: common_vendor.t(participant.username.charAt(0)),
         b: common_vendor.t(participant.username),
@@ -484,37 +545,57 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         f: participant.id
       };
     }),
-    t: $data.participantList.length === 0 && !$data.loading
+    w: $data.participantList.length === 0 && !$data.loading
   }, $data.participantList.length === 0 && !$data.loading ? {} : {}) : {}, {
-    v: $data.activeTab === "statistics"
+    x: $data.activeTab === "statistics"
   }, $data.activeTab === "statistics" ? common_vendor.e({
-    w: common_vendor.t($data.statistics.sign_up_count || 0),
-    x: common_vendor.t($data.statistics.check_in_count || 0),
-    y: $data.statisticsLoaded
+    y: common_vendor.t($data.statistics.sign_up_count || 0),
+    z: common_vendor.t($data.statistics.check_in_count || 0),
+    A: $data.statisticsLoaded
   }, $data.statisticsLoaded ? {} : {}, {
-    z: $data.statisticsLoaded
+    B: $data.statisticsLoaded
   }, $data.statisticsLoaded ? {} : {}) : {}, {
-    A: $data.activityInfo.status !== "ENDED"
+    C: $data.activeTab === "comments"
+  }, $data.activeTab === "comments" ? common_vendor.e({
+    D: common_vendor.f($data.commentList, (comment, k0, i0) => {
+      return {
+        a: common_vendor.t(comment.username.charAt(0)),
+        b: common_vendor.t(comment.username),
+        c: common_vendor.t($options.formatDateTime(comment.createTime || comment.create_time)),
+        d: common_vendor.t(comment.content),
+        e: comment.id
+      };
+    }),
+    E: $data.commentList.length === 0 && !$data.loading
+  }, $data.commentList.length === 0 && !$data.loading ? {} : {}, {
+    F: $data.canComment
+  }, $data.canComment ? {
+    G: $data.commentContent,
+    H: common_vendor.o(($event) => $data.commentContent = $event.detail.value),
+    I: common_vendor.o((...args) => $options.submitComment && $options.submitComment(...args)),
+    J: !$data.commentContent.trim()
+  } : {}) : {}, {
+    K: $data.activityInfo.status !== "ENDED"
   }, $data.activityInfo.status !== "ENDED" ? common_vendor.e({
-    B: !$options.hasJoined && $options.canJoin
+    L: !$options.hasJoined && $options.canJoin
   }, !$options.hasJoined && $options.canJoin ? {
-    C: common_vendor.o((...args) => $options.joinActivity && $options.joinActivity(...args))
+    M: common_vendor.o((...args) => $options.joinActivity && $options.joinActivity(...args))
   } : {}, {
-    D: !$options.hasJoined && !$options.canJoin && $data.activityInfo.status === "ACTIVE"
+    N: !$options.hasJoined && !$options.canJoin && $data.activityInfo.status === "ACTIVE"
   }, !$options.hasJoined && !$options.canJoin && $data.activityInfo.status === "ACTIVE" ? {
-    E: common_vendor.o((...args) => $options.goToClubDetail && $options.goToClubDetail(...args))
+    O: common_vendor.o((...args) => $options.goToClubDetail && $options.goToClubDetail(...args))
   } : {}, {
-    F: $options.hasJoined && !$options.hasCheckedIn && $options.canCheckIn
+    P: $options.hasJoined && !$options.hasCheckedIn && $options.canCheckIn
   }, $options.hasJoined && !$options.hasCheckedIn && $options.canCheckIn ? {
-    G: common_vendor.o((...args) => $options.checkInActivity && $options.checkInActivity(...args))
+    Q: common_vendor.o((...args) => $options.checkInActivity && $options.checkInActivity(...args))
   } : {}, {
-    H: $data.isClubPresident
+    R: $data.isClubPresident
   }, $data.isClubPresident ? {
-    I: common_vendor.o((...args) => $options.editActivity && $options.editActivity(...args))
+    S: common_vendor.o((...args) => $options.editActivity && $options.editActivity(...args))
   } : {}, {
-    J: $data.isClubPresident
+    T: $data.isClubPresident
   }, $data.isClubPresident ? {
-    K: common_vendor.o((...args) => $options.archiveActivity && $options.archiveActivity(...args))
+    U: common_vendor.o((...args) => $options.archiveActivity && $options.archiveActivity(...args))
   } : {}) : {});
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-f886daa9"]]);

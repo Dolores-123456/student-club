@@ -63,4 +63,9 @@ public class ClubRepositoryImpl implements ClubRepository {
     public long countByStatusDisbanded() {
         return clubMapper.countByStatusDisbanded();
     }
+
+    @Override
+    public java.util.List<Club> findByIdIn(java.util.List<Long> ids) {
+        return clubMapper.findByIdIn(ids);
+    }
 }

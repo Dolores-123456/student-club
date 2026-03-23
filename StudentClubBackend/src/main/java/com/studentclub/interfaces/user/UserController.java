@@ -1,7 +1,11 @@
 package com.studentclub.interfaces.user;
 
+import com.studentclub.application.ActivityService;
+import com.studentclub.application.ClubService;
 import com.studentclub.application.UserService;
+import com.studentclub.domain.club.Club;
 import com.studentclub.domain.user.User;
+import com.studentclub.interfaces.activity.dto.ActivityResponse;
 import com.studentclub.interfaces.common.ApiResponse;
 import com.studentclub.interfaces.user.dto.LoginResponse;
 import com.studentclub.interfaces.user.dto.ResetPasswordRequest;
@@ -18,6 +22,8 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
 
     private final UserService userService;
+    private final ActivityService activityService;
+    private final ClubService clubService;
 
     @PostMapping("/register")
     public ResponseEntity<ApiResponse<User>> register(@RequestBody UserRegisterRequest request) {
@@ -54,5 +60,17 @@ public class UserController {
     public ResponseEntity<ApiResponse<Void>> resetPassword(@RequestBody ResetPasswordRequest request) {
         userService.resetPassword(request.getUsername(), request.getUserId(), request.getNewPassword());
         return ResponseEntity.ok(ApiResponse.success("密码重置成功", null));
+    }
+
+    @GetMapping("/{id}/activities")
+    public ResponseEntity<ApiResponse<java.util.List<ActivityResponse>>> getUserActivities(@PathVariable Long id) {
+        java.util.List<ActivityResponse> activities = activityService.getUserActivities(id);
+        return ResponseEntity.ok(ApiResponse.success("获取成功", activities));
+    }
+
+    @GetMapping("/{id}/clubs")
+    public ResponseEntity<ApiResponse<java.util.List<Club>>> getUserClubs(@PathVariable Long id) {
+        java.util.List<Club> clubs = clubService.getUserClubs(id);
+        return ResponseEntity.ok(ApiResponse.success("获取成功", clubs));
     }
 }

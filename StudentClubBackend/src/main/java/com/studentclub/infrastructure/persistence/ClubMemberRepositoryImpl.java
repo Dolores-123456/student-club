@@ -45,4 +45,9 @@ public class ClubMemberRepositoryImpl implements ClubMemberRepository {
     public Long countByClubId(Long clubId) {
         return clubMemberMapper.countByClubId(clubId);
     }
+
+    @Override
+    public java.util.List<Long> findClubIdsByUserId(Long userId) {
+        return clubMemberMapper.findClubIdsByUserId(userId);
+    }
 }

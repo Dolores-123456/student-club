@@ -12,11 +12,20 @@ const _sfc_main = {
         image: ""
       },
       loading: false,
-      userList: []
+      userList: [],
+      isLocalImage: false
     };
   },
   onLoad() {
     this.loadUserList();
+  },
+  onImageSelected(url) {
+    this.formData.image = url;
+    this.isLocalImage = false;
+    common_vendor.index.showToast({
+      title: "已选择图片",
+      icon: "success"
+    });
   },
   methods: {
     async loadUserList() {
@@ -24,7 +33,7 @@ const _sfc_main = {
         const res = await api_index.getUserList({
           keyword: ""
         });
-        common_vendor.index.__f__("log", "at pages/club-create/club-create.vue:89", "用户列表响应:", res);
+        common_vendor.index.__f__("log", "at pages/club-create/club-create.vue:98", "用户列表响应:", res);
         if (res.success === true) {
           this.userList = (res.data || []).map((user) => ({
             value: user.id,
@@ -32,7 +41,7 @@ const _sfc_main = {
           }));
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/club-create/club-create.vue:98", "加载用户列表失败", error);
+        common_vendor.index.__f__("error", "at pages/club-create/club-create.vue:107", "加载用户列表失败", error);
       }
     },
     async handleSubmit() {
@@ -57,13 +66,26 @@ const _sfc_main = {
         });
         return;
       }
-      if (!this.formData.image) {
-        this.formData.image = utils_imageLibrary.getImageByKeyword(this.formData.name);
-      }
       this.loading = true;
       try {
-        const res = await api_index.createClub(this.formData);
-        common_vendor.index.__f__("log", "at pages/club-create/club-create.vue:135", "创建社团响应:", res);
+        let imageUrl = this.formData.image;
+        if (!imageUrl) {
+          imageUrl = utils_imageLibrary.getImageByKeyword(this.formData.name);
+        }
+        if (this.isLocalImage && imageUrl) {
+          common_vendor.index.showLoading({
+            title: "上传图片中..."
+          });
+          const uploadedUrl = await this.uploadLocalImage(imageUrl);
+          common_vendor.index.hideLoading();
+          if (uploadedUrl) {
+            imageUrl = uploadedUrl;
+          } else {
+            throw new Error("图片上传失败");
+          }
+        }
+        const res = await this.createClubWithImage(imageUrl);
+        common_vendor.index.__f__("log", "at pages/club-create/club-create.vue:159", "创建社团响应:", res);
         if (res.success === true) {
           common_vendor.index.showToast({
             title: "创建成功",
@@ -81,9 +103,9 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/club-create/club-create.vue:155", "创建社团失败", error);
+        common_vendor.index.__f__("error", "at pages/club-create/club-create.vue:179", "创建社团失败", error);
         common_vendor.index.showToast({
-          title: "创建失败，请重试",
+          title: error.message || "创建失败，请重试",
           icon: "none"
         });
       } finally {
@@ -97,19 +119,80 @@ const _sfc_main = {
         sourceType: ["album", "camera"],
         success: (res) => {
           this.formData.image = res.tempFilePaths[0];
+          this.isLocalImage = true;
         }
-      });
-    },
-    openImageLibrary() {
-      common_vendor.index.navigateTo({
-        url: "/pages/image-library/image-library"
       });
     },
     randomImage() {
       this.formData.image = utils_imageLibrary.getRandomImage("club");
+      this.isLocalImage = false;
       common_vendor.index.showToast({
         title: "已随机选择图片",
         icon: "success"
+      });
+    },
+    uploadLocalImage(filePath) {
+      return new Promise((resolve, reject) => {
+        const token = common_vendor.index.getStorageSync("token");
+        const fullUrl = "http://localhost:8080/api/upload/image";
+        common_vendor.index.uploadFile({
+          url: fullUrl,
+          filePath,
+          name: "file",
+          header: {
+            "Authorization": token ? `Bearer ${token}` : ""
+          },
+          success: (res) => {
+            common_vendor.index.__f__("log", "at pages/club-create/club-create.vue:223", "上传图片响应:", res);
+            try {
+              const data = JSON.parse(res.data);
+              if (data.success && data.data) {
+                resolve(data.data);
+              } else {
+                reject(new Error(data.message || "上传失败"));
+              }
+            } catch (e) {
+              reject(new Error("解析响应失败"));
+            }
+          },
+          fail: (err) => {
+            common_vendor.index.__f__("error", "at pages/club-create/club-create.vue:236", "上传图片失败:", err);
+            reject(err);
+          }
+        });
+      });
+    },
+    createClubWithImage(imageUrl) {
+      return new Promise((resolve, reject) => {
+        const token = common_vendor.index.getStorageSync("token");
+        const fullUrl = "http://localhost:8080/api/clubs";
+        const requestData = {
+          name: this.formData.name,
+          description: this.formData.description,
+          president_id: this.formData.president_id,
+          image: imageUrl
+        };
+        common_vendor.index.request({
+          url: fullUrl,
+          method: "POST",
+          data: requestData,
+          header: {
+            "Content-Type": "application/json",
+            "Authorization": token ? `Bearer ${token}` : ""
+          },
+          success: (res) => {
+            common_vendor.index.__f__("log", "at pages/club-create/club-create.vue:264", "创建社团响应:", res);
+            if (res.data) {
+              resolve(res.data);
+            } else {
+              reject(new Error("创建失败"));
+            }
+          },
+          fail: (err) => {
+            common_vendor.index.__f__("error", "at pages/club-create/club-create.vue:272", "创建社团失败:", err);
+            reject(err);
+          }
+        });
       });
     }
   }
@@ -161,10 +244,9 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     k: common_vendor.o((...args) => $options.chooseImage && $options.chooseImage(...args))
   }, {
-    l: common_vendor.o((...args) => $options.openImageLibrary && $options.openImageLibrary(...args)),
-    m: common_vendor.o((...args) => $options.randomImage && $options.randomImage(...args)),
-    n: common_vendor.o((...args) => $options.handleSubmit && $options.handleSubmit(...args)),
-    o: $data.loading
+    l: common_vendor.o((...args) => $options.randomImage && $options.randomImage(...args)),
+    m: common_vendor.o((...args) => $options.handleSubmit && $options.handleSubmit(...args)),
+    n: $data.loading
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-75efe82e"]]);

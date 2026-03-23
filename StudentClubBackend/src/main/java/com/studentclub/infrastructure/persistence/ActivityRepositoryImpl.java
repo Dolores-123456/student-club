@@ -64,4 +64,9 @@ public class ActivityRepositoryImpl implements ActivityRepository {
     public long countByStatusEnded() {
         return activityMapper.countByStatusEnded();
     }
+
+    @Override
+    public java.util.List<Activity> findByIdIn(java.util.List<Long> ids) {
+        return activityMapper.findByIdIn(ids);
+    }
 }

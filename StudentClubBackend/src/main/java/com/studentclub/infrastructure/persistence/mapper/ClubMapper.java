@@ -30,4 +30,6 @@ public interface ClubMapper {
 
     @Select("SELECT COUNT(*) FROM clubs WHERE status = 'DISBANDED'")
     long countByStatusDisbanded();
+
+    List<Club> findByIdIn(@Param("ids") List<Long> ids);
 }

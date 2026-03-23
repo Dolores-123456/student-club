@@ -20,4 +20,6 @@ public interface ClubRepository {
     long countByStatusActive();
 
     long countByStatusDisbanded();
+
+    java.util.List<Club> findByIdIn(java.util.List<Long> ids);
 }

@@ -1,6 +1,7 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
 const api_index = require("../../api/index.js");
+const common_assets = require("../../common/assets.js");
 const _sfc_main = {
   data() {
     return {
@@ -30,6 +31,7 @@ const _sfc_main = {
   },
   methods: {
     async handleLogin() {
+      var _a;
       if (!this.formData.username || !this.formData.password) {
         common_vendor.index.showToast({
           title: "请输入用户名和密码",
@@ -43,15 +45,15 @@ const _sfc_main = {
           username: this.formData.username,
           password: this.formData.password
         });
-        common_vendor.index.__f__("log", "at pages/login/login.vue:137", "登录响应:", res);
+        common_vendor.index.__f__("log", "at pages/login/login.vue:140", "登录响应:", res);
         if (res.success) {
-          common_vendor.index.__f__("log", "at pages/login/login.vue:140", "保存 token:", res.data.token);
+          common_vendor.index.__f__("log", "at pages/login/login.vue:143", "保存 token:", res.data.token);
           common_vendor.index.setStorageSync("token", res.data.token);
           try {
             const userInfoRes = await api_index.getUserInfo(res.data.user_id);
-            common_vendor.index.__f__("log", "at pages/login/login.vue:146", "获取用户信息响应:", userInfoRes);
+            common_vendor.index.__f__("log", "at pages/login/login.vue:149", "获取用户信息响应:", userInfoRes);
             if (userInfoRes.success) {
-              common_vendor.index.__f__("log", "at pages/login/login.vue:149", "保存 userInfo:", userInfoRes.data);
+              common_vendor.index.__f__("log", "at pages/login/login.vue:152", "保存 userInfo:", userInfoRes.data);
               common_vendor.index.setStorageSync("userInfo", userInfoRes.data);
               common_vendor.index.showToast({
                 title: "登录成功",
@@ -69,7 +71,7 @@ const _sfc_main = {
               });
             }
           } catch (error) {
-            common_vendor.index.__f__("error", "at pages/login/login.vue:169", "获取用户信息失败", error);
+            common_vendor.index.__f__("error", "at pages/login/login.vue:172", "获取用户信息失败", error);
             common_vendor.index.showToast({
               title: "获取用户信息失败",
               icon: "none"
@@ -82,9 +84,10 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/login/login.vue:182", "登录失败", error);
+        common_vendor.index.__f__("error", "at pages/login/login.vue:185", "登录失败", error);
+        const errorMsg = ((_a = error.data) == null ? void 0 : _a.message) || error.message || "登录失败，请重试";
         common_vendor.index.showToast({
-          title: "登录失败，请重试",
+          title: errorMsg,
           icon: "none"
         });
       } finally {
@@ -161,7 +164,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/login/login.vue:270", "密码重置失败", error);
+        common_vendor.index.__f__("error", "at pages/login/login.vue:274", "密码重置失败", error);
         common_vendor.index.showToast({
           title: "密码重置失败，请重试",
           icon: "none"
@@ -184,58 +187,59 @@ if (!Math) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
-    a: common_vendor.o(($event) => $data.formData.username = $event),
-    b: common_vendor.p({
+    a: common_assets._imports_0,
+    b: common_vendor.o(($event) => $data.formData.username = $event),
+    c: common_vendor.p({
       placeholder: "请输入用户名",
       clearable: true,
       modelValue: $data.formData.username
     }),
-    c: common_vendor.o(($event) => $data.formData.password = $event),
-    d: common_vendor.p({
+    d: common_vendor.o(($event) => $data.formData.password = $event),
+    e: common_vendor.p({
       placeholder: "请输入密码",
       type: "password",
       clearable: true,
       passwordIcon: true,
       modelValue: $data.formData.password
     }),
-    e: common_vendor.o((...args) => $options.handleLogin && $options.handleLogin(...args)),
-    f: $data.loading,
-    g: common_vendor.o((...args) => $options.goToRegister && $options.goToRegister(...args)),
-    h: common_vendor.o(($event) => $data.showResetModal = true),
-    i: common_vendor.o(($event) => $data.resetForm.username = $event),
-    j: common_vendor.p({
+    f: common_vendor.o((...args) => $options.handleLogin && $options.handleLogin(...args)),
+    g: $data.loading,
+    h: common_vendor.o((...args) => $options.goToRegister && $options.goToRegister(...args)),
+    i: common_vendor.o(($event) => $data.showResetModal = true),
+    j: common_vendor.o(($event) => $data.resetForm.username = $event),
+    k: common_vendor.p({
       placeholder: "请输入用户名",
       clearable: true,
       modelValue: $data.resetForm.username
     }),
-    k: common_vendor.o(($event) => $data.resetForm.userId = $event),
-    l: common_vendor.p({
+    l: common_vendor.o(($event) => $data.resetForm.userId = $event),
+    m: common_vendor.p({
       placeholder: "请输入用户ID",
       type: "number",
       clearable: true,
       modelValue: $data.resetForm.userId
     }),
-    m: common_vendor.o(($event) => $data.resetForm.newPassword = $event),
-    n: common_vendor.p({
+    n: common_vendor.o(($event) => $data.resetForm.newPassword = $event),
+    o: common_vendor.p({
       placeholder: "请输入新密码",
       type: "password",
       clearable: true,
       passwordIcon: true,
       modelValue: $data.resetForm.newPassword
     }),
-    o: common_vendor.o(($event) => $data.resetForm.confirmPassword = $event),
-    p: common_vendor.p({
+    p: common_vendor.o(($event) => $data.resetForm.confirmPassword = $event),
+    q: common_vendor.p({
       placeholder: "请再次输入新密码",
       type: "password",
       clearable: true,
       passwordIcon: true,
       modelValue: $data.resetForm.confirmPassword
     }),
-    q: common_vendor.o((...args) => $options.closeResetModal && $options.closeResetModal(...args)),
-    r: common_vendor.o((...args) => $options.handleResetPassword && $options.handleResetPassword(...args)),
-    s: $data.resetLoading,
-    t: common_vendor.sr("resetPopup", "e4e4508d-2"),
-    v: common_vendor.p({
+    r: common_vendor.o((...args) => $options.closeResetModal && $options.closeResetModal(...args)),
+    s: common_vendor.o((...args) => $options.handleResetPassword && $options.handleResetPassword(...args)),
+    t: $data.resetLoading,
+    v: common_vendor.sr("resetPopup", "e4e4508d-2"),
+    w: common_vendor.p({
       type: "center",
       ["mask-click"]: false
     })

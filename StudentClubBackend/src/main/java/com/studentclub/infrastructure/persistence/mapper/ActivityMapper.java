@@ -31,4 +31,6 @@ public interface ActivityMapper {
 
     @Select("SELECT COUNT(*) FROM activities WHERE status = 'ENDED'")
     long countByStatusEnded();
+
+    List<Activity> findByIdIn(@Param("ids") List<Long> ids);
 }

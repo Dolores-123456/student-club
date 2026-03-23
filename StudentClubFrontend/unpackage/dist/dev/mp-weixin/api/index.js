@@ -47,20 +47,6 @@ const getClubDetail = (id) => {
     method: "GET"
   });
 };
-const createClub = (data) => {
-  return utils_request.request({
-    url: "/clubs",
-    method: "POST",
-    data
-  });
-};
-const updateClub = (id, data) => {
-  return utils_request.request({
-    url: `/clubs/${id}`,
-    method: "PUT",
-    data
-  });
-};
 const dissolveClub = (id) => {
   return utils_request.request({
     url: `/clubs/${id}/disband`,
@@ -117,20 +103,6 @@ const getActivityDetail = (id) => {
   return utils_request.request({
     url: `/activities/${id}`,
     method: "GET"
-  });
-};
-const createActivity = (data) => {
-  return utils_request.request({
-    url: "/activities",
-    method: "POST",
-    data
-  });
-};
-const updateActivity = (id, data) => {
-  return utils_request.request({
-    url: `/activities/${id}`,
-    method: "PUT",
-    data
   });
 };
 const archiveActivity = (id) => {
@@ -190,14 +162,46 @@ const getActivityGlobalStatistics = () => {
     method: "GET"
   });
 };
+const getActivityComments = (activityId) => {
+  return utils_request.request({
+    url: `/activities/${activityId}/comments`,
+    method: "GET"
+  });
+};
+const addActivityComment = (activityId, content) => {
+  return utils_request.request({
+    url: `/activities/${activityId}/comments`,
+    method: "POST",
+    data: { content }
+  });
+};
+const checkCanComment = (activityId) => {
+  return utils_request.request({
+    url: `/activities/${activityId}/can-comment`,
+    method: "GET"
+  });
+};
+const getUserActivities = (userId) => {
+  return utils_request.request({
+    url: `/users/${userId}/activities`,
+    method: "GET"
+  });
+};
+const getUserClubs = (userId) => {
+  return utils_request.request({
+    url: `/users/${userId}/clubs`,
+    method: "GET"
+  });
+};
+exports.addActivityComment = addActivityComment;
 exports.applyClub = applyClub;
 exports.approveActivity = approveActivity;
 exports.approveClubApplication = approveClubApplication;
 exports.archiveActivity = archiveActivity;
+exports.checkCanComment = checkCanComment;
 exports.checkInActivity = checkInActivity;
-exports.createActivity = createActivity;
-exports.createClub = createClub;
 exports.dissolveClub = dissolveClub;
+exports.getActivityComments = getActivityComments;
 exports.getActivityDetail = getActivityDetail;
 exports.getActivityGlobalStatistics = getActivityGlobalStatistics;
 exports.getActivityList = getActivityList;
@@ -208,6 +212,8 @@ exports.getClubDetail = getClubDetail;
 exports.getClubList = getClubList;
 exports.getClubMembers = getClubMembers;
 exports.getClubStatistics = getClubStatistics;
+exports.getUserActivities = getUserActivities;
+exports.getUserClubs = getUserClubs;
 exports.getUserInfo = getUserInfo;
 exports.getUserList = getUserList;
 exports.joinActivity = joinActivity;
@@ -217,6 +223,4 @@ exports.rejectActivity = rejectActivity;
 exports.rejectClubApplication = rejectClubApplication;
 exports.removeClubMember = removeClubMember;
 exports.resetPassword = resetPassword;
-exports.updateActivity = updateActivity;
-exports.updateClub = updateClub;
 //# sourceMappingURL=../../.sourcemap/mp-weixin/api/index.js.map

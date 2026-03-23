@@ -1,6 +1,7 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
 const api_index = require("../../api/index.js");
+const utils_imageLibrary = require("../../utils/imageLibrary.js");
 const _sfc_main = {
   data() {
     return {
@@ -10,20 +11,24 @@ const _sfc_main = {
         content: "",
         start_time: "",
         location: "",
-        audit_status: "NOT_REQUIRED"
+        audit_status: "NOT_REQUIRED",
+        image: ""
       },
-      auditStatusOptions: [
-        { value: "NOT_REQUIRED", text: "无需审核" },
-        { value: "REQUIRED", text: "需要审核" },
-        { value: "PASSED", text: "已通过" },
-        { value: "REJECTED", text: "已拒绝" }
-      ],
-      loading: false
+      loading: false,
+      isLocalImage: false
     };
   },
   onLoad(options) {
     this.activityId = options.id;
     this.loadActivityDetail();
+  },
+  onImageSelected(url) {
+    this.formData.image = url;
+    this.isLocalImage = false;
+    common_vendor.index.showToast({
+      title: "已选择图片",
+      icon: "success"
+    });
   },
   methods: {
     async loadActivityDetail() {
@@ -35,13 +40,13 @@ const _sfc_main = {
           this.formData.start_time = res.data.start_time;
           this.formData.location = res.data.location;
           this.formData.audit_status = res.data.audit_status;
+          this.formData.image = res.data.image || "";
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/activity-edit/activity-edit.vue:97", "加载活动详情失败", error);
+        common_vendor.index.__f__("error", "at pages/activity-edit/activity-edit.vue:115", "加载活动详情失败", error);
       }
     },
     async handleSubmit() {
-      var _a;
       if (!this.formData.title) {
         common_vendor.index.showToast({
           title: "请输入活动标题",
@@ -70,23 +75,26 @@ const _sfc_main = {
         });
         return;
       }
-      if (!this.formData.audit_status) {
-        common_vendor.index.showToast({
-          title: "请选择审核状态",
-          icon: "none"
-        });
-        return;
-      }
       this.loading = true;
       try {
-        const submitData = {
-          title: this.formData.title,
-          content: this.formData.content,
-          start_time: new Date(this.formData.start_time).getTime(),
-          location: this.formData.location,
-          audit_status: this.formData.audit_status
-        };
-        const res = await api_index.updateActivity(this.activityId, submitData);
+        let imageUrl = this.formData.image;
+        if (!imageUrl) {
+          imageUrl = utils_imageLibrary.getImageByKeyword(this.formData.title);
+        }
+        if (this.isLocalImage && imageUrl) {
+          common_vendor.index.showLoading({
+            title: "上传图片中..."
+          });
+          const uploadedUrl = await this.uploadLocalImage(imageUrl);
+          common_vendor.index.hideLoading();
+          if (uploadedUrl) {
+            imageUrl = uploadedUrl;
+          } else {
+            throw new Error("图片上传失败");
+          }
+        }
+        const res = await this.updateActivityWithImage(imageUrl);
+        common_vendor.index.__f__("log", "at pages/activity-edit/activity-edit.vue:175", "更新活动响应:", res);
         if (res.success === true) {
           common_vendor.index.showToast({
             title: "修改成功",
@@ -104,30 +112,116 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/activity-edit/activity-edit.vue:171", "修改活动失败", error);
-        const errorMessage = (error == null ? void 0 : error.message) || ((_a = error == null ? void 0 : error.data) == null ? void 0 : _a.message) || "修改失败，请重试";
+        common_vendor.index.__f__("error", "at pages/activity-edit/activity-edit.vue:195", "修改活动失败", error);
         common_vendor.index.showToast({
-          title: errorMessage,
+          title: error.message || "修改失败，请重试",
           icon: "none"
         });
       } finally {
         this.loading = false;
       }
+    },
+    chooseImage() {
+      common_vendor.index.chooseImage({
+        count: 1,
+        sizeType: ["compressed"],
+        sourceType: ["album", "camera"],
+        success: (res) => {
+          this.formData.image = res.tempFilePaths[0];
+          this.isLocalImage = true;
+        }
+      });
+    },
+    randomImage() {
+      this.formData.image = utils_imageLibrary.getRandomImage("activity");
+      this.isLocalImage = false;
+      common_vendor.index.showToast({
+        title: "已随机选择图片",
+        icon: "success"
+      });
+    },
+    uploadLocalImage(filePath) {
+      return new Promise((resolve, reject) => {
+        const token = common_vendor.index.getStorageSync("token");
+        const fullUrl = "http://localhost:8080/api/upload/image";
+        common_vendor.index.uploadFile({
+          url: fullUrl,
+          filePath,
+          name: "file",
+          header: {
+            "Authorization": token ? `Bearer ${token}` : ""
+          },
+          success: (res) => {
+            common_vendor.index.__f__("log", "at pages/activity-edit/activity-edit.vue:239", "上传图片响应:", res);
+            try {
+              const data = JSON.parse(res.data);
+              if (data.success && data.data) {
+                resolve(data.data);
+              } else {
+                reject(new Error(data.message || "上传失败"));
+              }
+            } catch (e) {
+              reject(new Error("解析响应失败"));
+            }
+          },
+          fail: (err) => {
+            common_vendor.index.__f__("error", "at pages/activity-edit/activity-edit.vue:252", "上传图片失败:", err);
+            reject(err);
+          }
+        });
+      });
+    },
+    updateActivityWithImage(imageUrl) {
+      return new Promise((resolve, reject) => {
+        const token = common_vendor.index.getStorageSync("token");
+        const fullUrl = "http://localhost:8080/api/activities/" + this.activityId;
+        const formData = new FormData();
+        const requestBlob = new Blob([JSON.stringify({
+          title: this.formData.title,
+          content: this.formData.content,
+          start_time: new Date(this.formData.start_time).getTime(),
+          location: this.formData.location,
+          audit_status: this.formData.audit_status,
+          image: imageUrl
+        })], { type: "application/json" });
+        formData.append("request", requestBlob);
+        const xhr = new XMLHttpRequest();
+        xhr.open("PUT", fullUrl);
+        xhr.setRequestHeader("Authorization", token ? `Bearer ${token}` : "");
+        xhr.onload = function() {
+          if (xhr.status === 200) {
+            try {
+              const response = JSON.parse(xhr.responseText);
+              resolve(response);
+            } catch (e) {
+              reject(new Error("解析响应失败"));
+            }
+          } else {
+            reject(new Error("请求失败"));
+          }
+        };
+        xhr.onerror = function() {
+          reject(new Error("网络错误"));
+        };
+        xhr.send(formData);
+      });
     }
   }
 };
 if (!Array) {
   const _easycom_uni_easyinput2 = common_vendor.resolveComponent("uni-easyinput");
   const _easycom_uni_datetime_picker2 = common_vendor.resolveComponent("uni-datetime-picker");
-  (_easycom_uni_easyinput2 + _easycom_uni_datetime_picker2)();
+  const _easycom_uni_icons2 = common_vendor.resolveComponent("uni-icons");
+  (_easycom_uni_easyinput2 + _easycom_uni_datetime_picker2 + _easycom_uni_icons2)();
 }
 const _easycom_uni_easyinput = () => "../../uni_modules/uni-easyinput/components/uni-easyinput/uni-easyinput.js";
 const _easycom_uni_datetime_picker = () => "../../uni_modules/uni-datetime-picker/components/uni-datetime-picker/uni-datetime-picker.js";
+const _easycom_uni_icons = () => "../../uni_modules/uni-icons/components/uni-icons/uni-icons.js";
 if (!Math) {
-  (_easycom_uni_easyinput + _easycom_uni_datetime_picker)();
+  (_easycom_uni_easyinput + _easycom_uni_datetime_picker + _easycom_uni_icons)();
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
-  return {
+  return common_vendor.e({
     a: common_vendor.o(($event) => $data.formData.title = $event),
     b: common_vendor.p({
       placeholder: "请输入活动标题",
@@ -154,9 +248,22 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       clearable: true,
       modelValue: $data.formData.location
     }),
-    i: common_vendor.o((...args) => $options.handleSubmit && $options.handleSubmit(...args)),
-    j: $data.loading
-  };
+    i: $data.formData.image
+  }, $data.formData.image ? {
+    j: $data.formData.image,
+    k: common_vendor.o((...args) => $options.chooseImage && $options.chooseImage(...args))
+  } : {
+    l: common_vendor.p({
+      type: "camera",
+      size: "40",
+      color: "#999"
+    }),
+    m: common_vendor.o((...args) => $options.chooseImage && $options.chooseImage(...args))
+  }, {
+    n: common_vendor.o((...args) => $options.randomImage && $options.randomImage(...args)),
+    o: common_vendor.o((...args) => $options.handleSubmit && $options.handleSubmit(...args)),
+    p: $data.loading
+  });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-0e8089b9"]]);
 wx.createPage(MiniProgramPage);

@@ -66,4 +66,14 @@
     <select id="existsById" resultType="boolean">
         SELECT COUNT(*) > 0 FROM activities WHERE id = #{id}
     </select>
+
+    <select id="findByIdIn" resultMap="ActivityResultMap">
+        SELECT a.*, c.name as club_name 
+        FROM activities a
+        LEFT JOIN clubs c ON a.club_id = c.id
+        WHERE a.id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
 </mapper>

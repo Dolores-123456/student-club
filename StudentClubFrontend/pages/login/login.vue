@@ -1,5 +1,8 @@
 <template>
   <view class="container">
+    <image class="bg-image" src="/static/bg_login.jpg"></image>
+    <view class="overlay"></view>
+    
     <view class="header">
       <text class="title">学生社团管理</text>
       <text class="subtitle">欢迎登录</text>
@@ -285,13 +288,37 @@ export default {
 .container {
   min-height: 100vh;
   padding: 40rpx;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.bg-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 240, 220, 0.3);
+  z-index: 1;
 }
 
 .header {
   text-align: center;
-  margin-top: 120rpx;
   margin-bottom: 80rpx;
+  z-index: 2;
 }
 
 .title {
@@ -300,19 +327,25 @@ export default {
   font-weight: bold;
   color: #fff;
   margin-bottom: 20rpx;
+  text-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.3);
 }
 
 .subtitle {
   display: block;
   font-size: 32rpx;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.3);
 }
 
 .form {
-  background: #fff;
-  border-radius: 20rpx;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 24rpx;
   padding: 60rpx 40rpx;
-  box-shadow: 0 10rpx 40rpx rgba(0, 0, 0, 0.1);
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.15);
+  width: 100%;
+  max-width: 600rpx;
+  z-index: 2;
+  backdrop-filter: blur(10rpx);
 }
 
 .form-item {
@@ -323,12 +356,19 @@ export default {
   width: 100%;
   height: 88rpx;
   line-height: 88rpx;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ffb347, #ffcc80);
   color: #fff;
   font-size: 32rpx;
   border: none;
   border-radius: 44rpx;
   margin-top: 40rpx;
+  box-shadow: 0 10rpx 30rpx rgba(255, 179, 71, 0.3);
+  transition: all 0.3s ease;
+}
+
+.login-btn:hover {
+  transform: translateY(-2rpx);
+  box-shadow: 0 15rpx 40rpx rgba(255, 179, 71, 0.4);
 }
 
 .register-link {
@@ -339,8 +379,10 @@ export default {
 }
 
 .link {
-  color: #667eea;
+  color: #4facfe;
   margin-left: 10rpx;
+  text-decoration: none;
+  font-weight: 500;
 }
 
 .forgot-link {
@@ -354,6 +396,7 @@ export default {
   background: #fff;
   border-radius: 20rpx;
   padding: 40rpx;
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.15);
 }
 
 .modal-title {
@@ -379,16 +422,27 @@ export default {
   font-size: 28rpx;
   border: none;
   border-radius: 40rpx;
+  transition: all 0.3s ease;
+}
+
+.cancel-btn:hover {
+  background: #e8e8e8;
 }
 
 .confirm-btn {
   width: 45%;
   height: 80rpx;
   line-height: 80rpx;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
   color: #fff;
   font-size: 28rpx;
   border: none;
   border-radius: 40rpx;
+  transition: all 0.3s ease;
+}
+
+.confirm-btn:hover {
+  transform: translateY(-2rpx);
+  box-shadow: 0 10rpx 30rpx rgba(79, 172, 254, 0.3);
 }
 </style>

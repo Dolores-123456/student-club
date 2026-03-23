@@ -234,3 +234,39 @@ export const getActivityGlobalStatistics = () => {
     method: 'GET'
   })
 }
+
+export const getActivityComments = (activityId) => {
+  return request({
+    url: `/activities/${activityId}/comments`,
+    method: 'GET'
+  })
+}
+
+export const addActivityComment = (activityId, content) => {
+  return request({
+    url: `/activities/${activityId}/comments`,
+    method: 'POST',
+    data: { content }
+  })
+}
+
+export const checkCanComment = (activityId) => {
+  return request({
+    url: `/activities/${activityId}/can-comment`,
+    method: 'GET'
+  })
+}
+
+export const getUserActivities = (userId) => {
+  return request({
+    url: `/users/${userId}/activities`,
+    method: 'GET'
+  })
+}
+
+export const getUserClubs = (userId) => {
+  return request({
+    url: `/users/${userId}/clubs`,
+    method: 'GET'
+  })
+}

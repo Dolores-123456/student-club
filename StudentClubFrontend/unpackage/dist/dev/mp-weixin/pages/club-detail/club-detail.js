@@ -22,26 +22,28 @@ const _sfc_main = {
     this.clubId = options.id;
     this.checkAdmin();
     this.loadClubDetail();
-    this.loadMembers();
+    this.loadMembers().then(() => {
+      this.loadActivities();
+    });
     this.loadApplications();
-    this.loadActivities();
   },
   onShow() {
     this.loadClubDetail();
-    this.loadMembers();
+    this.loadMembers().then(() => {
+      this.loadActivities();
+    });
     this.loadApplications();
-    this.loadActivities();
   },
   methods: {
     async loadClubDetail() {
       try {
         const res = await api_index.getClubDetail(this.clubId);
-        common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:196", "社团详情响应:", res);
+        common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:198", "社团详情响应:", res);
         if (res.success === true) {
           this.clubInfo = res.data;
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/club-detail/club-detail.vue:202", "加载社团详情失败", error);
+        common_vendor.index.__f__("error", "at pages/club-detail/club-detail.vue:204", "加载社团详情失败", error);
       }
     },
     async loadMembers() {
@@ -50,14 +52,16 @@ const _sfc_main = {
           page: 0,
           size: 100
         });
-        common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:212", "社团成员响应:", res);
+        common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:214", "社团成员响应:", res);
         if (res.success === true) {
           this.memberList = res.data.content || [];
           this.memberCount = res.data.total_elements || 0;
           this.checkMembership();
         }
+        return res;
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/club-detail/club-detail.vue:220", "加载成员列表失败", error);
+        common_vendor.index.__f__("error", "at pages/club-detail/club-detail.vue:223", "加载成员列表失败", error);
+        throw error;
       }
     },
     async loadApplications() {
@@ -66,27 +70,31 @@ const _sfc_main = {
           page: 0,
           size: 100
         });
-        common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:230", "社团申请响应:", res);
+        common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:234", "社团申请响应:", res);
         if (res.success === true) {
           this.applicationList = res.data.content || [];
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/club-detail/club-detail.vue:236", "加载申请列表失败", error);
+        common_vendor.index.__f__("error", "at pages/club-detail/club-detail.vue:240", "加载申请列表失败", error);
       }
     },
     async loadActivities() {
       try {
-        const res = await api_index.getActivityList({
+        const params = {
           club_id: this.clubId,
           page: 0,
           size: 100
-        });
-        common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:247", "社团活动响应:", res);
+        };
+        if (!this.isPresident && !this.isAdmin) {
+          params.audit_status = "NOT_REQUIRED,PASSED";
+        }
+        const res = await api_index.getActivityList(params);
+        common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:257", "社团活动响应:", res);
         if (res.success === true) {
           this.activityList = res.data.content || [];
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/club-detail/club-detail.vue:253", "加载活动列表失败", error);
+        common_vendor.index.__f__("error", "at pages/club-detail/club-detail.vue:263", "加载活动列表失败", error);
       }
     },
     checkMembership() {
@@ -105,11 +113,11 @@ const _sfc_main = {
     },
     checkAdmin() {
       const userInfo = common_vendor.index.getStorageSync("userInfo");
-      common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:275", "checkAdmin - userInfo:", userInfo);
-      common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:276", "checkAdmin - userInfo.role:", userInfo == null ? void 0 : userInfo.role);
+      common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:285", "checkAdmin - userInfo:", userInfo);
+      common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:286", "checkAdmin - userInfo.role:", userInfo == null ? void 0 : userInfo.role);
       if (userInfo && userInfo.role) {
         this.isAdmin = userInfo.role === "ADMIN";
-        common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:280", "checkAdmin - isAdmin:", this.isAdmin);
+        common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:290", "checkAdmin - isAdmin:", this.isAdmin);
       }
     },
     switchTab(tab) {
@@ -136,7 +144,7 @@ const _sfc_main = {
           user_id: common_vendor.index.getStorageSync("userInfo").id,
           description: this.applyReason
         });
-        common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:311", "申请加入响应:", res);
+        common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:321", "申请加入响应:", res);
         if (res.success === true) {
           common_vendor.index.showToast({
             title: "申请已提交",
@@ -152,7 +160,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/club-detail/club-detail.vue:328", "申请失败", error);
+        common_vendor.index.__f__("error", "at pages/club-detail/club-detail.vue:338", "申请失败", error);
         const errorMessage = (error == null ? void 0 : error.message) || ((_a = error == null ? void 0 : error.data) == null ? void 0 : _a.message) || "申请失败，请重试";
         common_vendor.index.showToast({
           title: errorMessage,
@@ -163,7 +171,7 @@ const _sfc_main = {
     async approveApplication(applicationId) {
       try {
         const res = await api_index.approveClubApplication(applicationId);
-        common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:340", "同意申请响应:", res);
+        common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:350", "同意申请响应:", res);
         if (res.success === true) {
           common_vendor.index.showToast({
             title: "已同意申请",
@@ -178,7 +186,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/club-detail/club-detail.vue:356", "同意申请失败", error);
+        common_vendor.index.__f__("error", "at pages/club-detail/club-detail.vue:366", "同意申请失败", error);
         common_vendor.index.showToast({
           title: "操作失败，请重试",
           icon: "none"
@@ -188,7 +196,7 @@ const _sfc_main = {
     async rejectApplication(applicationId) {
       try {
         const res = await api_index.rejectClubApplication(applicationId);
-        common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:367", "拒绝申请响应:", res);
+        common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:377", "拒绝申请响应:", res);
         if (res.success === true) {
           common_vendor.index.showToast({
             title: "已拒绝申请",
@@ -202,7 +210,7 @@ const _sfc_main = {
           });
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/club-detail/club-detail.vue:382", "拒绝申请失败", error);
+        common_vendor.index.__f__("error", "at pages/club-detail/club-detail.vue:392", "拒绝申请失败", error);
         common_vendor.index.showToast({
           title: "操作失败，请重试",
           icon: "none"
@@ -217,7 +225,7 @@ const _sfc_main = {
           if (res.confirm) {
             try {
               const res2 = await api_index.removeClubMember(this.clubId, userId);
-              common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:398", "移除成员响应:", res2);
+              common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:408", "移除成员响应:", res2);
               if (res2.success === true) {
                 common_vendor.index.showToast({
                   title: "已移除成员",
@@ -231,7 +239,7 @@ const _sfc_main = {
                 });
               }
             } catch (error) {
-              common_vendor.index.__f__("error", "at pages/club-detail/club-detail.vue:413", "移除成员失败", error);
+              common_vendor.index.__f__("error", "at pages/club-detail/club-detail.vue:423", "移除成员失败", error);
               common_vendor.index.showToast({
                 title: "操作失败，请重试",
                 icon: "none"
@@ -259,7 +267,7 @@ const _sfc_main = {
           if (res.confirm) {
             try {
               const res2 = await api_index.dissolveClub(this.clubId);
-              common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:444", "解散社团响应:", res2);
+              common_vendor.index.__f__("log", "at pages/club-detail/club-detail.vue:454", "解散社团响应:", res2);
               if (res2.success === true) {
                 common_vendor.index.showToast({
                   title: "社团已解散",
@@ -277,7 +285,7 @@ const _sfc_main = {
                 });
               }
             } catch (error) {
-              common_vendor.index.__f__("error", "at pages/club-detail/club-detail.vue:463", "解散社团失败", error);
+              common_vendor.index.__f__("error", "at pages/club-detail/club-detail.vue:473", "解散社团失败", error);
               common_vendor.index.showToast({
                 title: "操作失败，请重试",
                 icon: "none"

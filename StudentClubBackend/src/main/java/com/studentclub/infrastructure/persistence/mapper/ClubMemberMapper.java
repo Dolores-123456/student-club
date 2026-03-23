@@ -17,4 +17,6 @@ public interface ClubMemberMapper {
     void deleteByClubIdAndUserId(@Param("clubId") Long clubId, @Param("userId") Long userId);
 
     Long countByClubId(@Param("clubId") Long clubId);
+
+    List<Long> findClubIdsByUserId(@Param("userId") Long userId);
 }

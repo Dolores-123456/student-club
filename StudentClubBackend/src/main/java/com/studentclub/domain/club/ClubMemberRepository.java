@@ -13,4 +13,6 @@ public interface ClubMemberRepository {
     boolean existsByClubIdAndUserId(Long clubId, Long userId);
 
     Long countByClubId(Long clubId);
+
+    java.util.List<Long> findClubIdsByUserId(Long userId);
 }

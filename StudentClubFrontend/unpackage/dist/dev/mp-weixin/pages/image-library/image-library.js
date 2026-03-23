@@ -67,6 +67,16 @@ const _sfc_main = {
     switchCategory(category) {
       this.currentCategory = category;
     },
+    selectImage(url) {
+      const pages = getCurrentPages();
+      if (pages.length > 1) {
+        const prevPage = pages[pages.length - 2];
+        if (prevPage && prevPage.onImageSelected) {
+          prevPage.onImageSelected(url);
+        }
+      }
+      common_vendor.index.navigateBack();
+    },
     showImageOptions(image) {
       this.selectedImage = image;
       this.$refs.imagePopup.open();
@@ -109,7 +119,7 @@ const _sfc_main = {
                 },
                 fail: (err) => {
                   common_vendor.index.hideLoading();
-                  common_vendor.index.__f__("error", "at pages/image-library/image-library.vue:199", "保存失败", err);
+                  common_vendor.index.__f__("error", "at pages/image-library/image-library.vue:212", "保存失败", err);
                   common_vendor.index.showToast({
                     title: "保存失败",
                     icon: "none"
@@ -126,7 +136,7 @@ const _sfc_main = {
           },
           fail: (err) => {
             common_vendor.index.hideLoading();
-            common_vendor.index.__f__("error", "at pages/image-library/image-library.vue:216", "下载失败", err);
+            common_vendor.index.__f__("error", "at pages/image-library/image-library.vue:229", "下载失败", err);
             common_vendor.index.showToast({
               title: "下载失败",
               icon: "none"
@@ -180,7 +190,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         a: image.url,
         b: common_vendor.t(index + 1),
         c: index,
-        d: common_vendor.o(($event) => $options.showImageOptions(image), index)
+        d: common_vendor.o(($event) => $options.selectImage(image.url), index),
+        e: common_vendor.o(($event) => $options.showImageOptions(image), index)
       };
     }),
     r: common_vendor.f($data.gradients, (gradient, index, i0) => {

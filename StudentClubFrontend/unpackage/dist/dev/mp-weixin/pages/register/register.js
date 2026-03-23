@@ -1,6 +1,7 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
 const api_index = require("../../api/index.js");
+const common_assets = require("../../common/assets.js");
 const _sfc_main = {
   data() {
     return {
@@ -53,12 +54,12 @@ const _sfc_main = {
               username: this.formData.username,
               password: this.formData.password
             });
-            common_vendor.index.__f__("log", "at pages/register/register.vue:121", "自动登录响应:", loginRes);
+            common_vendor.index.__f__("log", "at pages/register/register.vue:124", "自动登录响应:", loginRes);
             if (loginRes.success === true) {
               common_vendor.index.setStorageSync("token", loginRes.data.token);
               try {
                 const userInfoRes = await api_index.getUserInfo(loginRes.data.user_id);
-                common_vendor.index.__f__("log", "at pages/register/register.vue:128", "获取用户信息响应:", userInfoRes);
+                common_vendor.index.__f__("log", "at pages/register/register.vue:131", "获取用户信息响应:", userInfoRes);
                 if (userInfoRes.success === true) {
                   common_vendor.index.setStorageSync("userInfo", userInfoRes.data);
                   common_vendor.index.showToast({
@@ -80,7 +81,7 @@ const _sfc_main = {
                   }, 1500);
                 }
               } catch (error) {
-                common_vendor.index.__f__("error", "at pages/register/register.vue:153", "获取用户信息失败", error);
+                common_vendor.index.__f__("error", "at pages/register/register.vue:156", "获取用户信息失败", error);
                 common_vendor.index.showToast({
                   title: "获取用户信息失败",
                   icon: "none"
@@ -99,7 +100,7 @@ const _sfc_main = {
               }, 1500);
             }
           } catch (error) {
-            common_vendor.index.__f__("error", "at pages/register/register.vue:172", "自动登录失败", error);
+            common_vendor.index.__f__("error", "at pages/register/register.vue:175", "自动登录失败", error);
             common_vendor.index.showToast({
               title: "注册成功，请登录",
               icon: "success"
@@ -150,33 +151,34 @@ if (!Math) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
-    a: common_vendor.o(($event) => $data.formData.username = $event),
-    b: common_vendor.p({
+    a: common_assets._imports_0,
+    b: common_vendor.o(($event) => $data.formData.username = $event),
+    c: common_vendor.p({
       placeholder: "请输入用户名",
       clearable: true,
       modelValue: $data.formData.username
     }),
-    c: common_vendor.o(($event) => $data.formData.password = $event),
-    d: common_vendor.p({
+    d: common_vendor.o(($event) => $data.formData.password = $event),
+    e: common_vendor.p({
       placeholder: "请输入密码",
       type: "password",
       clearable: true,
       passwordIcon: true,
       modelValue: $data.formData.password
     }),
-    e: common_vendor.o(($event) => $data.formData.confirmPassword = $event),
-    f: common_vendor.p({
+    f: common_vendor.o(($event) => $data.formData.confirmPassword = $event),
+    g: common_vendor.p({
       placeholder: "请确认密码",
       type: "password",
       clearable: true,
       passwordIcon: true,
       modelValue: $data.formData.confirmPassword
     }),
-    g: $data.formData.role === "STUDENT" ? 1 : "",
-    h: common_vendor.o(($event) => $data.formData.role = "STUDENT"),
-    i: common_vendor.o((...args) => $options.handleRegister && $options.handleRegister(...args)),
-    j: $data.loading,
-    k: common_vendor.o((...args) => $options.goToLogin && $options.goToLogin(...args))
+    h: $data.formData.role === "STUDENT" ? 1 : "",
+    i: common_vendor.o(($event) => $data.formData.role = "STUDENT"),
+    j: common_vendor.o((...args) => $options.handleRegister && $options.handleRegister(...args)),
+    k: $data.loading,
+    l: common_vendor.o((...args) => $options.goToLogin && $options.goToLogin(...args))
   };
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-bac4a35d"]]);

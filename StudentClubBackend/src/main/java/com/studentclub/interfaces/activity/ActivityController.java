@@ -4,6 +4,8 @@ import com.studentclub.application.ActivityService;
 import com.studentclub.domain.activity.Activity;
 import com.studentclub.domain.activity.ActivityStatus;
 import com.studentclub.domain.activity.ActivityAuditStatus;
+import com.studentclub.interfaces.activity.dto.ActivityCommentRequest;
+import com.studentclub.interfaces.activity.dto.ActivityCommentResponse;
 import com.studentclub.interfaces.activity.dto.ActivityParticipantResponse;
 import com.studentclub.interfaces.activity.dto.ActivityRequest;
 import com.studentclub.interfaces.activity.dto.ActivityResponse;
@@ -189,6 +191,26 @@ public class ActivityController {
         Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
 
         return "/api/uploads/images/" + filename;
+    }
+
+    @PostMapping("/{id:[0-9]+}/comments")
+    public ResponseEntity<ApiResponse<Void>> addComment(@PathVariable Long id, @RequestBody ActivityCommentRequest request) {
+        activityService.addComment(id, getCurrentUsername(), request.getContent());
+        return ResponseEntity.ok(ApiResponse.success("Comment added successfully"));
+    }
+
+    @GetMapping("/{id:[0-9]+}/comments")
+    public ResponseEntity<ApiResponse<java.util.List<ActivityCommentResponse>>> getComments(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success("Comments retrieved successfully",
+                activityService.getComments(id)));
+    }
+
+    @GetMapping("/{id:[0-9]+}/can-comment")
+    public ResponseEntity<ApiResponse<java.util.Map<String, Boolean>>> canComment(@PathVariable Long id) {
+        boolean canComment = activityService.canComment(id, getCurrentUsername());
+        java.util.Map<String, Boolean> result = new java.util.HashMap<>();
+        result.put("canComment", canComment);
+        return ResponseEntity.ok(ApiResponse.success("Can comment status retrieved successfully", result));
     }
 
 }

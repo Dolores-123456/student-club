@@ -19,6 +19,12 @@ const _sfc_main = {
     this.checkAdmin();
     this.loadClubList();
   },
+  onShow() {
+    this.page = 0;
+    this.hasMore = true;
+    this.clubList = [];
+    this.loadClubList();
+  },
   onPullDownRefresh() {
     this.page = 0;
     this.hasMore = true;
@@ -51,7 +57,7 @@ const _sfc_main = {
           params.status = "ACTIVE";
         }
         const res = await api_index.getClubList(params);
-        common_vendor.index.__f__("log", "at pages/clubs/clubs.vue:123", "社团列表响应:", res);
+        common_vendor.index.__f__("log", "at pages/clubs/clubs.vue:130", "社团列表响应:", res);
         if (res.success === true) {
           if (this.page === 0) {
             this.clubList = res.data.content || [];
@@ -61,7 +67,7 @@ const _sfc_main = {
           this.hasMore = !res.data.last;
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/clubs/clubs.vue:135", "加载社团列表失败", error);
+        common_vendor.index.__f__("error", "at pages/clubs/clubs.vue:142", "加载社团列表失败", error);
       } finally {
         this.loading = false;
         common_vendor.index.stopPullDownRefresh();
@@ -167,9 +173,9 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     g: common_vendor.f($data.clubList, (club, k0, i0) => {
       return {
         a: club.image || $options.getDefaultClubImage(club.name),
-        b: common_vendor.t($options.getStatusText(club.status)),
-        c: common_vendor.n($options.getStatusClass(club.status)),
-        d: common_vendor.t(club.name),
+        b: common_vendor.t(club.name),
+        c: common_vendor.t($options.getStatusText(club.status)),
+        d: common_vendor.n($options.getStatusClass(club.status)),
         e: common_vendor.t(club.description),
         f: "6ad3ed8e-1-" + i0,
         g: common_vendor.t($options.formatDate(club.create_time)),
